@@ -286,59 +286,87 @@ Unsubscribe: ${unsubscribePage}
     // Tables and inline styles throughout: it's what Gmail, Outlook and Apple
     // Mail all render the same. It copies the Events page: a charcoal header,
     // a Daphne page, and the gigs on a Deep Daphne sheet with a date column.
+    //
+    // Dark mode: the design is already dark, so it asks clients not to recolour
+    // it (color-scheme), and for the Gmail app, which recolours anyway:
+    //  - bg() repeats each background as a one-colour gradient. Gmail inverts
+    //    background-color but leaves background-image alone.
+    //  - txt() wraps light text in two blend layers (screen, then difference
+    //    over black) that turn Gmail's darkened text back to light. The rules
+    //    only match in Gmail (`u + .body`), and are a no-op on undarkened text.
+    //  - nothing has dark text on a light fill: the button and the "just added"
+    //    tag are outlined, like the site's Contact and filter buttons, since
+    //    dark text there can't be protected.
     const C = COLORS;
     const FONT = "'Avenir Next',Avenir,'Segoe UI',Roboto,Arial,sans-serif";
+    const bg = (c) => `background-color:${c};background-image:linear-gradient(${c},${c})`;
+    const txt = (inner) => `<div class="gs"><div class="gd">${inner}</div></div>`;
+
     const rows = lines.map((l, i) => `
 <tr><td style="padding:0 20px">
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse${i ? `;border-top:1px solid ${C.hairline}` : ''}">
 <tr>
-<td width="64" valign="middle" align="center" style="width:64px;padding:18px 0;border-right:1px solid ${C.divider};font-family:${FONT}">
+<td width="64" valign="middle" align="center" style="width:64px;padding:18px 0;border-right:1px solid ${C.divider};font-family:${FONT}">${txt(`
 <div style="font-size:11px;font-weight:bold;letter-spacing:.1em;color:${C.accent}">${l.tile.month}</div>
-<div style="font-size:30px;font-weight:bold;line-height:1.1;color:${C.cream}">${l.tile.day}</div>
+<div style="font-size:30px;font-weight:bold;line-height:1.1;color:${C.cream}">${l.tile.day}</div>`)}
 </td>
-<td valign="middle" style="padding:18px 0 18px 20px;font-family:${FONT}">
-${l.isNew ? `<div style="display:inline-block;margin-bottom:6px;padding:3px 9px;border-radius:5px;background:${C.cream};color:${C.deep};font-size:11px;font-weight:bold;letter-spacing:.08em">JUST ADDED</div>` : ''}
+<td valign="middle" style="padding:18px 0 18px 20px;font-family:${FONT}">${txt(`
+${l.isNew ? `<div style="display:inline-block;margin-bottom:6px;padding:2px 8px;border:1px solid ${C.cream};border-radius:5px;color:${C.cream};font-size:11px;font-weight:bold;letter-spacing:.08em">JUST ADDED</div>` : ''}
 <div style="font-size:19px;font-weight:bold;color:${C.cream};line-height:1.3">${escapeHtml(l.act)}</div>
 ${l.where ? `<div style="font-size:15px;font-weight:bold;color:${C.cream};margin-top:2px">${escapeHtml(l.where)}</div>` : ''}
-<div style="font-size:13px;color:${C.creamSoft};margin-top:4px">${escapeHtml(l.tile.weekdayLong)}${l.tile.time ? ` &middot; ${escapeHtml(l.tile.time)}` : ''}</div>
+<div style="font-size:13px;color:${C.creamSoft};margin-top:4px">${escapeHtml(l.tile.weekdayLong)}${l.tile.time ? ` &middot; ${escapeHtml(l.tile.time)}` : ''}</div>`)}
 </td>
 </tr>
 </table>
 </td></tr>`).join('');
 
-    const html = `<div style="margin:0;padding:0;background:${C.page}">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:${C.page};font-family:${FONT};color:${C.white}">
-<tr><td align="center" style="background:${C.charcoal};padding:22px 24px">
+    const html = `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+u + .body .gs { background: #000; mix-blend-mode: screen; }
+u + .body .gd { background: #000; mix-blend-mode: difference; }
+</style>
+</head>
+<body class="body" style="margin:0;padding:0;${bg(C.page)}">
+<div style="margin:0;padding:0;${bg(C.page)}">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;${bg(C.page)};font-family:${FONT};color:${C.white}">
+<tr><td align="center" style="${bg(C.charcoal)};padding:22px 24px">
 <a href="${SITE}" style="text-decoration:none"><img src="${MEDIA}/logo-white.png" width="150" alt="Chris Pec Music" style="display:block;width:150px;max-width:60%;height:auto;border:0;color:#ffffff;font-size:20px;font-weight:bold"></a>
 </td></tr>
 <tr><td align="center" style="padding:0">
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;border-collapse:collapse">
 ${photo ? `<tr><td style="line-height:0;padding:0"><img src="${photo}" width="600" alt="Chris Pecoraro playing bass live" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>` : ''}
-<tr><td align="center" style="padding:32px 20px 8px">
+<tr><td align="center" style="padding:32px 20px 8px">${txt(`
 <div style="font-size:12px;font-weight:bold;letter-spacing:.16em;text-transform:uppercase;color:${C.white}">Gig alert</div>
 <div style="font-size:32px;font-weight:bold;line-height:1.2;color:${C.white};margin:6px 0 10px">${escapeHtml(heading)}</div>
-<p style="font-size:16px;line-height:1.5;margin:0;color:${C.white}">${escapeHtml(intro)}</p>
+<p style="font-size:16px;line-height:1.5;margin:0;color:${C.white}">${escapeHtml(intro)}</p>`)}
 </td></tr>
 <tr><td style="padding:20px 16px">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:separate;background:${C.deep};border-radius:6px">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:separate;${bg(C.deep)};border-radius:6px">
 <tr><td style="height:8px;line-height:8px;font-size:0">&nbsp;</td></tr>${rows}
 <tr><td style="height:8px;line-height:8px;font-size:0">&nbsp;</td></tr>
 </table>
 </td></tr>
 <tr><td align="center" style="padding:8px 20px 28px">
-<a href="${SITE}/events" style="background:${C.white};color:${C.charcoal};text-decoration:none;padding:14px 26px;border-radius:6px;display:inline-block;font-weight:bold;font-size:15px">Details, maps &amp; add to calendar</a>
+<a href="${SITE}/events" style="${bg(C.charcoal)};border:1px solid ${C.white};color:${C.white};text-decoration:none;padding:14px 26px;border-radius:6px;display:inline-block;font-weight:bold;font-size:15px">${txt('Details, maps &amp; add to calendar')}</a>
 </td></tr>
-<tr><td align="center" style="padding:0 20px 36px;font-size:16px;line-height:1.5;color:${C.white}">
-Hope to see you there!<br><b>Chris</b>
+<tr><td align="center" style="padding:0 20px 36px;font-size:16px;line-height:1.5;color:${C.white}">${txt(`
+<span style="color:${C.white}">Hope to see you there!<br><b>Chris</b></span>`)}
 </td></tr>
 </table>
 </td></tr>
-<tr><td align="center" style="background:${C.charcoal};padding:20px 24px;color:${C.footer};font-size:12px;line-height:1.6;font-family:${FONT}">
+<tr><td align="center" style="${bg(C.charcoal)};padding:20px 24px;color:${C.footer};font-size:12px;line-height:1.6;font-family:${FONT}">${txt(`
 You're getting this because you signed up for gig alerts at <a href="${SITE}" style="color:${C.footer}">chrispecmusic.com</a>.<br>
-<a href="${unsubscribePage}" style="color:${C.footer}">Unsubscribe</a>
+<a href="${unsubscribePage}" style="color:${C.footer}">Unsubscribe</a>`)}
 </td></tr>
 </table>
-</div>`;
+</div>
+</body></html>`;
 
     return { text, html };
 }

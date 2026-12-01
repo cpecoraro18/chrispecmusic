@@ -120,6 +120,7 @@
               message-hint="Not sure yet? A rough idea is fine. We'll work out the rest together."
               submit-label="Send Project Details"
               reassurance="No obligation. You don't pay until you're happy with the takes."
+              success-next="I'll listen through what you sent and reply with a plan and a quote, usually within a day."
             ></contact-form>
           </div>
         </div>

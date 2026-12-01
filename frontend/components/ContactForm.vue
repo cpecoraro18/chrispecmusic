@@ -1,7 +1,9 @@
 <template>
     <div class="contact-card">
-        <h2 class="h3 mb-2">{{ heading }}</h2>
-        <p v-if="intro" class="contact-intro mb-4">{{ intro }}</p>
+        <template v-if="!thankYouMessage">
+            <h2 class="h3 mb-2">{{ heading }}</h2>
+            <p v-if="intro" class="contact-intro mb-4">{{ intro }}</p>
+        </template>
 
         <form @submit.prevent="submitForm" v-if="!thankYouMessage" novalidate>
             <div class="mb-3 text-start">
@@ -74,8 +76,28 @@
         </form>
 
         <div aria-live="polite">
-            <div v-if="thankYouMessage" class="alert alert-success mb-0" role="status">
-                {{ thankYouMessage }}
+            <div v-if="thankYouMessage" class="sent" role="status">
+                <h3 ref="sentHeading" class="sent-heading" tabindex="-1">{{ thankYouMessage }}</h3>
+                <p class="sent-lead">{{ successNext }}</p>
+
+                <ul class="sent-steps">
+                    <li>
+                        A confirmation is on its way to <strong class="sent-email">{{ sentTo }}</strong>.
+                        Not there in a few minutes? Check spam or promotions.
+                    </li>
+                    <li>
+                        In a hurry? Email
+                        <a href="mailto:contact@chrispecmusic.com">contact@chrispecmusic.com</a>
+                        and mention your deadline.
+                    </li>
+                </ul>
+
+                <div class="sent-actions">
+                    <nuxt-link to="/portfolio" class="btn btn-ghost">Hear my work while you wait</nuxt-link>
+                    <button type="button" class="sent-again" @click="resetForm">
+                        Wrong email, or something to add? Send another message
+                    </button>
+                </div>
             </div>
             <div v-if="errorMessage" class="alert alert-danger mt-3 mb-0" role="alert">
                 {{ errorMessage }}
@@ -102,6 +124,11 @@ const props = defineProps({
     reassurance: {
         type: String,
         default: "I read every message and usually reply within a day.",
+    },
+    /** What happens after they hit send, shown on the confirmation. */
+    successNext: {
+        type: String,
+        default: "I read every message myself and will reply personally, usually within a day.",
     },
 });
 
@@ -130,7 +157,15 @@ onMounted(() => {
 });
 
 const thankYouMessage = ref('');
+const sentTo = ref('');
+const sentHeading = ref(null);
 const errorMessage = ref('');
+
+const resetForm = () => {
+    thankYouMessage.value = '';
+    sentTo.value = '';
+    errorMessage.value = '';
+};
 const isLoading = ref(false);
 
 const api = useApi();
@@ -161,7 +196,10 @@ const sendMessage = async (token) => {
     // separates a lead from /book-session from one from /contact.
     trackEvent('generate_lead', { form_heading: props.heading });
 
-    thankYouMessage.value = "Thanks, your message is on its way. I'll get back to you as soon as I can.";
+    // Kept before the fields are cleared, so the confirmation can show the
+    // address the reply is going to. A typo there is otherwise a lost lead.
+    sentTo.value = email.value.trim();
+    thankYouMessage.value = 'Message sent';
     name.value = '';
     email.value = '';
     message.value = '';
@@ -191,6 +229,10 @@ const submitForm = async () => {
         });
 
         await sendMessage(token);
+        // The form the visitor was focused in has just disappeared; move
+        // focus to the confirmation so keyboard and screen-reader users land on it.
+        await nextTick();
+        sentHeading.value?.focus();
     } catch (error) {
         console.error('A problem occurred while sending the message.', error);
         // A lead that failed to send is worth more attention than one that
@@ -268,6 +310,86 @@ textarea.form-control::placeholder {
 .form-reassurance {
     margin-top: 0.85rem;
     text-align: center;
+}
+
+/* Confirmation: replaces the form in the same card, so the page doesn't jump. */
+.sent {
+    text-align: center;
+    padding: 0.5rem 0 0;
+    animation: sent-in 0.35s ease-out;
+}
+
+.sent-heading {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    outline: none;
+}
+
+.sent-lead {
+    color: var(--fg-soft);
+    margin: 0 auto 1.5rem;
+    max-width: 30rem;
+}
+
+.sent-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem;
+    text-align: left;
+    display: grid;
+    gap: 0.75rem;
+}
+
+.sent-steps li {
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(var(--fg-rgb), 0.12);
+    font-size: 0.92rem;
+    color: var(--fg-soft);
+}
+
+/* Long addresses must wrap rather than push the card wider on phones. */
+.sent-email {
+    color: var(--fg);
+    overflow-wrap: anywhere;
+}
+
+.sent-steps a {
+    color: var(--fg);
+    overflow-wrap: anywhere;
+}
+
+.sent-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.sent-again {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.85rem;
+    color: var(--fg-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.sent-again:hover,
+.sent-again:focus-visible {
+    color: var(--fg);
+}
+
+@keyframes sent-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sent { animation: none; }
 }
 
 @media (max-width: 575px) {

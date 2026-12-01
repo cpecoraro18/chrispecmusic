@@ -79,6 +79,7 @@
               message-hint="Need a last-minute fill-in? Say so. I can often help."
               submit-label="Check Availability"
               reassurance="Every gig is quoted individually. No obligation, and I usually reply within a day."
+              success-next="I'll check my calendar and reply with availability and a rate, usually within a day."
             ></contact-form>
           </div>
         </div>

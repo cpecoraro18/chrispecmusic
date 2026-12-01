@@ -10,6 +10,13 @@ import type { Credited } from './credits';
 
 export const PLATFORM_PENDING = '#';
 
+/**
+ * The Spotify playlist of every song Chris plays bass on, embedded under the
+ * album grid on /portfolio. Paste the playlist's share link (Share > Copy link
+ * to playlist) or just its ID. Left empty, the player is not shown.
+ */
+export const BASS_PLAYLIST = '';
+
 export interface Platform {
   name: string;
   /** Path under public/ to the platform's logo. */
@@ -131,6 +138,17 @@ export const discography: Album[] = [
       'Spotify': 'https://open.spotify.com/album/0X0u012zBrFq1537i174tL?si=Ne2uSNhVRxCpsnXgcaFbrQ',
       'Apple Music': 'https://music.apple.com/us/album/in-this-life-ep/1724110519',
       'YouTube': 'https://www.youtube.com/watch?v=v3QdME_ZCkQ&list=OLAK5uy_mx-fdqkQbdbJRGyz9epJcCEFIuEQlNWbM',
+    },
+  },
+  {
+    name: 'Tigerfish',
+    artist: 'Sean McKee Band',
+    image: '/img/albums/Tigerfish.webp',
+    year: '2023',
+    links: {
+      'Spotify': 'https://open.spotify.com/album/7GagD5sOtzVKqKFB43ODde',
+      'Apple Music': 'https://music.apple.com/us/album/tigerfish-single/1677612961',
+      'YouTube': 'https://www.youtube.com/watch?v=FozW7EnePNc',
     },
   },
   {

@@ -20,6 +20,13 @@
       <div class="container">
         <SectionHeader title="Discography" lead="Albums and singles I've played on." />
         <DiscographyList />
+
+        <!-- Every track in one player, for someone who wants to just press
+             play rather than open the albums one at a time. -->
+        <div v-if="BASS_PLAYLIST" class="playlist">
+          <h3 class="playlist-title">Every song I've played on</h3>
+          <SpotifyEmbed :id="BASS_PLAYLIST" title="Spotify playlist: every song Chris Pecoraro plays bass on" />
+        </div>
       </div>
     </section>
 
@@ -71,6 +78,7 @@
 <script setup>
 import { videos } from '~/data/videos';
 import { creditLine } from '~/data/credits';
+import { BASS_PLAYLIST } from '~/data/discography';
 
 const {
   selected: selectedGenre,
@@ -127,6 +135,17 @@ useSeo({
   justify-content: center;
   gap: 0.75rem;
   margin-top: 2.5rem;
+}
+
+/* The playlist under the album grid. */
+.playlist {
+  margin-top: 3.5rem;
+  text-align: center;
+}
+
+.playlist-title {
+  font-size: 1.25rem;
+  margin-bottom: 1.25rem;
 }
 
 /* The roles are worth stating, but not worth outranking the title of the

@@ -138,7 +138,44 @@ function when(event) {
     return `${date} · ${time}`;
 }
 
+/** The pieces of the HTML email's date tile: { weekday: 'FRI', day: '5', month: 'DEC', time: '9 PM' | '' }. */
+function dateTile(event) {
+    const allDay = event.start?.date && !event.start?.dateTime;
+    const start = allDay
+        ? new Date(Date.UTC(...event.start.date.split('-').map((n, i) => (i === 1 ? n - 1 : +n)), 12))
+        : new Date(event.start.dateTime);
+    const zone = allDay ? 'UTC' : TZ;
+    const part = (opts) => start.toLocaleDateString('en-US', { timeZone: zone, ...opts });
+    return {
+        weekday: part({ weekday: 'short' }).toUpperCase(),
+        day: part({ day: 'numeric' }),
+        month: part({ month: 'short' }).toUpperCase(),
+        time: allDay ? '' : start.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).replace(':00', ''),
+    };
+}
+
 /* ---- Email -------------------------------------------------------------- */
+
+/**
+ * Header photos: 1200x630 JPGs in the bucket's email/ prefix, made from the
+ * gallery's wide photos by scripts/make-email-photos.mjs, which also writes
+ * this list. Each week gets the next one, so back-to-back emails differ.
+ */
+const PHOTOS = require('./email-photos.json');
+const MEDIA = 'https://chrispecphotos.s3.us-east-2.amazonaws.com/email';
+
+function photoFor(now) {
+    const n = PHOTOS.length;
+    if (!n) return null;
+    // The gallery groups photos by venue, so walking it in order would send
+    // the same venue several weeks running. Stepping by a stride that shares no
+    // factor with n jumps around the list and still reaches every photo.
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    let stride = Math.max(1, Math.round(n * 0.38));
+    while (gcd(stride, n) !== 1) stride += 1;
+    const week = Math.floor(now.getTime() / (7 * 24 * 60 * 60 * 1000));
+    return `${MEDIA}/${PHOTOS[(week * stride) % n]}.jpg`;
+}
 
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -180,11 +217,14 @@ function compose(kind, gigs, now, { flagNew = false } = {}) {
 
     const lines = gigs.map((g) => ({
         when: when(g),
+        tile: dateTile(g),
         act: act(g),
         where: where(g),
         isNew: flagNew && isNewSinceMonthly(g, now),
     }));
     const added = lines.filter((l) => l.isNew).length;
+
+    const heading = kind === 'monthly' ? `${monthName} shows` : 'This week';
 
     let subject;
     let intro;
@@ -203,10 +243,10 @@ function compose(kind, gigs, now, { flagNew = false } = {}) {
                 : `I'm playing ${gigs.length} shows this week:`;
     }
 
-    return { subject, intro, lines };
+    return { subject, heading, intro, lines, photo: photoFor(now) };
 }
 
-function render({ intro, lines }, token) {
+function render({ heading, intro, lines, photo }, token) {
     const unsubscribePage = `${SITE}/gig-alerts?unsubscribe=${token}`;
     const text = `Hi,
 
@@ -224,22 +264,48 @@ You're getting this because you signed up for gig alerts at chrispecmusic.com.
 Unsubscribe: ${unsubscribePage}
 `;
 
+    // Tables and inline styles throughout: it's what Gmail, Outlook and Apple
+    // Mail all render the same. Colours are the site's (daphne, cream, paper).
     const rows = lines.map((l) => `
-<tr><td style="padding:14px 0;border-top:1px solid #e3ddd2">
-${l.isNew ? '<div style="display:inline-block;margin-bottom:6px;padding:2px 8px;border-radius:4px;background:#34414B;color:#ffffff;font-size:11px;font-weight:bold;letter-spacing:.08em">JUST ADDED</div>' : ''}
-<div style="font-size:13px;font-weight:bold;letter-spacing:.04em;text-transform:uppercase;color:#516371">${escapeHtml(l.when)}</div>
-<div style="font-size:18px;font-weight:bold;color:#2B2E31;margin-top:2px">${escapeHtml(l.act)}</div>
-${l.where ? `<div style="font-size:15px;color:#5b5f63">${escapeHtml(l.where)}</div>` : ''}
+<tr><td style="padding:10px 0">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:separate;background:#ffffff;border:1px solid #e3ddd2;border-radius:10px">
+<tr>
+<td width="76" valign="middle" align="center" style="width:76px;background:#34414B;border-radius:9px 0 0 9px;padding:12px 0;color:#ffffff;font-family:Arial,Helvetica,sans-serif">
+<div style="font-size:11px;font-weight:bold;letter-spacing:.12em;color:#C2CED7">${l.tile.weekday}</div>
+<div style="font-size:30px;font-weight:bold;line-height:1.1">${l.tile.day}</div>
+<div style="font-size:11px;font-weight:bold;letter-spacing:.12em;color:#C2CED7">${l.tile.month}</div>
+</td>
+<td valign="middle" style="padding:14px 18px;font-family:Arial,Helvetica,sans-serif">
+${l.isNew ? '<div style="display:inline-block;margin-bottom:6px;padding:3px 9px;border-radius:999px;background:#C2CED7;color:#34414B;font-size:11px;font-weight:bold;letter-spacing:.1em">&#9733; JUST ADDED</div>' : ''}
+<div style="font-size:19px;font-weight:bold;color:#2B2E31;line-height:1.3">${escapeHtml(l.act)}</div>
+${l.where ? `<div style="font-size:15px;color:#516371;margin-top:2px">${escapeHtml(l.where)}</div>` : ''}
+${l.tile.time ? `<div style="font-size:13px;font-weight:bold;color:#8a8588;margin-top:4px">${escapeHtml(l.tile.time)}</div>` : ''}
+</td>
+</tr>
+</table>
 </td></tr>`).join('');
 
-    const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#2B2E31;max-width:520px">
-<p>Hi,</p>
-<p>${escapeHtml(intro)}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:8px 0 24px">${rows}
-<tr><td style="border-top:1px solid #e3ddd2"></td></tr></table>
-<p><a href="${SITE}/events" style="background:#34414B;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;display:inline-block;font-weight:bold">Details, maps &amp; add to calendar</a></p>
-<p>Hope to see you there!<br>Chris Pecoraro</p>
-<p style="color:#8a8588;font-size:12px;margin-top:32px">You're getting this because you signed up for gig alerts at chrispecmusic.com.<br><a href="${unsubscribePage}" style="color:#8a8588">Unsubscribe</a></p>
+    const html = `<div style="margin:0;padding:24px 12px;background:#EFE8DC">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;margin:0 auto;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#2B2E31">
+<tr><td align="center" style="background:#34414B;border-radius:12px 12px 0 0;padding:20px 24px">
+<a href="${SITE}" style="text-decoration:none"><img src="${MEDIA}/logo-white.png" width="150" alt="Chris Pec Music" style="display:block;width:150px;max-width:60%;height:auto;border:0;color:#ffffff;font-size:20px;font-weight:bold"></a>
+</td></tr>
+${photo ? `<tr><td style="background:#34414B;line-height:0"><img src="${photo}" width="560" alt="Chris Pecoraro playing bass live" style="display:block;width:100%;max-width:560px;height:auto;border:0"></td></tr>` : ''}
+<tr><td style="background:#F7F3EC;padding:28px 24px 8px;border-radius:0 0 12px 12px">
+<div style="font-size:12px;font-weight:bold;letter-spacing:.16em;text-transform:uppercase;color:#516371">Gig alert</div>
+<div style="font-size:28px;font-weight:bold;line-height:1.2;color:#2B2E31;margin:4px 0 12px">${escapeHtml(heading)}</div>
+<p style="font-size:16px;line-height:1.5;margin:0 0 8px">${escapeHtml(intro)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:0 0 16px">${rows}</table>
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td align="center" style="padding:4px 0 24px">
+<a href="${SITE}/events" style="background:#34414B;color:#ffffff;text-decoration:none;padding:14px 26px;border-radius:999px;display:inline-block;font-weight:bold;font-size:15px">Details, maps &amp; add to calendar</a>
+</td></tr></table>
+<p style="font-size:16px;line-height:1.5;margin:0 0 24px">Hope to see you there!<br><b>Chris</b></p>
+</td></tr>
+<tr><td align="center" style="padding:18px 24px;color:#8a8588;font-size:12px;line-height:1.5">
+You're getting this because you signed up for gig alerts at <a href="${SITE}" style="color:#8a8588">chrispecmusic.com</a>.<br>
+<a href="${unsubscribePage}" style="color:#8a8588">Unsubscribe</a>
+</td></tr>
+</table>
 </div>`;
 
     return { text, html };

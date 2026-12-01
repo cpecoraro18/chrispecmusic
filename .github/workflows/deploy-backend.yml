@@ -45,7 +45,8 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          # Can only update the three site Lambdas, and only from main.
+          # Can only update the site Lambdas named in the role's
+          # update-site-lambdas policy, and only from main.
           role-to-assume: arn:aws:iam::533266976996:role/github-deploy-chrispecmusic
           aws-region: us-east-2
 

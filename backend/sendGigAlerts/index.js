@@ -138,7 +138,7 @@ function when(event) {
     return `${date} · ${time}`;
 }
 
-/** The pieces of the HTML email's date tile: { weekday: 'FRI', day: '5', month: 'DEC', time: '9 PM' | '' }. */
+/** The pieces of the HTML email's date column: { weekday: 'FRI', weekdayLong: 'Friday', day: '5', month: 'DEC', time: '9 PM' | '' }. */
 function dateTile(event) {
     const allDay = event.start?.date && !event.start?.dateTime;
     const start = allDay
@@ -148,6 +148,7 @@ function dateTile(event) {
     const part = (opts) => start.toLocaleDateString('en-US', { timeZone: zone, ...opts });
     return {
         weekday: part({ weekday: 'short' }).toUpperCase(),
+        weekdayLong: part({ weekday: 'long' }),
         day: part({ day: 'numeric' }),
         month: part({ month: 'short' }).toUpperCase(),
         time: allDay ? '' : start.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).replace(':00', ''),
@@ -176,6 +177,24 @@ function photoFor(now) {
     const week = Math.floor(now.getTime() / (7 * 24 * 60 * 60 * 1000));
     return `${MEDIA}/${PHOTOS[(week * stride) % n]}.jpg`;
 }
+
+/**
+ * The HTML email's colours: the site's palette (frontend/styles/main.css).
+ * Email can't use CSS variables, and its translucent lines are pre-mixed here
+ * (cream at 12% and 20% over Deep Daphne) because not every client blends rgba.
+ */
+const COLORS = {
+    page: "#516371",      // --daphne, the page
+    deep: "#34414B",      // --daphne-deep, the events sheet
+    charcoal: "#2B2E31",  // --charcoal, header and footer
+    accent: "#C2CED7",    // --daphne-light, the month
+    cream: "#EFE8DC",     // --cream, text on the sheet
+    creamSoft: "#CDCAC2", // --card-text-soft
+    hairline: "#4B555C",  // between gigs
+    divider: "#596268",   // beside the date
+    white: "#FFFFFF",
+    footer: "#A9ACB0",
+};
 
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -265,45 +284,58 @@ Unsubscribe: ${unsubscribePage}
 `;
 
     // Tables and inline styles throughout: it's what Gmail, Outlook and Apple
-    // Mail all render the same. Colours are the site's (daphne, cream, paper).
-    const rows = lines.map((l) => `
-<tr><td style="padding:10px 0">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:separate;background:#ffffff;border:1px solid #e3ddd2;border-radius:10px">
+    // Mail all render the same. It copies the Events page: a charcoal header,
+    // a Daphne page, and the gigs on a Deep Daphne sheet with a date column.
+    const C = COLORS;
+    const FONT = "'Avenir Next',Avenir,'Segoe UI',Roboto,Arial,sans-serif";
+    const rows = lines.map((l, i) => `
+<tr><td style="padding:0 20px">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse${i ? `;border-top:1px solid ${C.hairline}` : ''}">
 <tr>
-<td width="76" valign="middle" align="center" style="width:76px;background:#34414B;border-radius:9px 0 0 9px;padding:12px 0;color:#ffffff;font-family:Arial,Helvetica,sans-serif">
-<div style="font-size:11px;font-weight:bold;letter-spacing:.12em;color:#C2CED7">${l.tile.weekday}</div>
-<div style="font-size:30px;font-weight:bold;line-height:1.1">${l.tile.day}</div>
-<div style="font-size:11px;font-weight:bold;letter-spacing:.12em;color:#C2CED7">${l.tile.month}</div>
+<td width="64" valign="middle" align="center" style="width:64px;padding:18px 0;border-right:1px solid ${C.divider};font-family:${FONT}">
+<div style="font-size:11px;font-weight:bold;letter-spacing:.1em;color:${C.accent}">${l.tile.month}</div>
+<div style="font-size:30px;font-weight:bold;line-height:1.1;color:${C.cream}">${l.tile.day}</div>
 </td>
-<td valign="middle" style="padding:14px 18px;font-family:Arial,Helvetica,sans-serif">
-${l.isNew ? '<div style="display:inline-block;margin-bottom:6px;padding:3px 9px;border-radius:999px;background:#C2CED7;color:#34414B;font-size:11px;font-weight:bold;letter-spacing:.1em">&#9733; JUST ADDED</div>' : ''}
-<div style="font-size:19px;font-weight:bold;color:#2B2E31;line-height:1.3">${escapeHtml(l.act)}</div>
-${l.where ? `<div style="font-size:15px;color:#516371;margin-top:2px">${escapeHtml(l.where)}</div>` : ''}
-${l.tile.time ? `<div style="font-size:13px;font-weight:bold;color:#8a8588;margin-top:4px">${escapeHtml(l.tile.time)}</div>` : ''}
+<td valign="middle" style="padding:18px 0 18px 20px;font-family:${FONT}">
+${l.isNew ? `<div style="display:inline-block;margin-bottom:6px;padding:3px 9px;border-radius:5px;background:${C.cream};color:${C.deep};font-size:11px;font-weight:bold;letter-spacing:.08em">JUST ADDED</div>` : ''}
+<div style="font-size:19px;font-weight:bold;color:${C.cream};line-height:1.3">${escapeHtml(l.act)}</div>
+${l.where ? `<div style="font-size:15px;font-weight:bold;color:${C.cream};margin-top:2px">${escapeHtml(l.where)}</div>` : ''}
+<div style="font-size:13px;color:${C.creamSoft};margin-top:4px">${escapeHtml(l.tile.weekdayLong)}${l.tile.time ? ` &middot; ${escapeHtml(l.tile.time)}` : ''}</div>
 </td>
 </tr>
 </table>
 </td></tr>`).join('');
 
-    const html = `<div style="margin:0;padding:24px 12px;background:#EFE8DC">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;margin:0 auto;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#2B2E31">
-<tr><td align="center" style="background:#34414B;border-radius:12px 12px 0 0;padding:20px 24px">
+    const html = `<div style="margin:0;padding:0;background:${C.page}">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:${C.page};font-family:${FONT};color:${C.white}">
+<tr><td align="center" style="background:${C.charcoal};padding:22px 24px">
 <a href="${SITE}" style="text-decoration:none"><img src="${MEDIA}/logo-white.png" width="150" alt="Chris Pec Music" style="display:block;width:150px;max-width:60%;height:auto;border:0;color:#ffffff;font-size:20px;font-weight:bold"></a>
 </td></tr>
-${photo ? `<tr><td style="background:#34414B;line-height:0"><img src="${photo}" width="560" alt="Chris Pecoraro playing bass live" style="display:block;width:100%;max-width:560px;height:auto;border:0"></td></tr>` : ''}
-<tr><td style="background:#F7F3EC;padding:28px 24px 8px;border-radius:0 0 12px 12px">
-<div style="font-size:12px;font-weight:bold;letter-spacing:.16em;text-transform:uppercase;color:#516371">Gig alert</div>
-<div style="font-size:28px;font-weight:bold;line-height:1.2;color:#2B2E31;margin:4px 0 12px">${escapeHtml(heading)}</div>
-<p style="font-size:16px;line-height:1.5;margin:0 0 8px">${escapeHtml(intro)}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;margin:0 0 16px">${rows}</table>
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td align="center" style="padding:4px 0 24px">
-<a href="${SITE}/events" style="background:#34414B;color:#ffffff;text-decoration:none;padding:14px 26px;border-radius:999px;display:inline-block;font-weight:bold;font-size:15px">Details, maps &amp; add to calendar</a>
-</td></tr></table>
-<p style="font-size:16px;line-height:1.5;margin:0 0 24px">Hope to see you there!<br><b>Chris</b></p>
+<tr><td align="center" style="padding:0">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;border-collapse:collapse">
+${photo ? `<tr><td style="line-height:0;padding:0"><img src="${photo}" width="600" alt="Chris Pecoraro playing bass live" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>` : ''}
+<tr><td align="center" style="padding:32px 20px 8px">
+<div style="font-size:12px;font-weight:bold;letter-spacing:.16em;text-transform:uppercase;color:${C.white}">Gig alert</div>
+<div style="font-size:32px;font-weight:bold;line-height:1.2;color:${C.white};margin:6px 0 10px">${escapeHtml(heading)}</div>
+<p style="font-size:16px;line-height:1.5;margin:0;color:${C.white}">${escapeHtml(intro)}</p>
 </td></tr>
-<tr><td align="center" style="padding:18px 24px;color:#8a8588;font-size:12px;line-height:1.5">
-You're getting this because you signed up for gig alerts at <a href="${SITE}" style="color:#8a8588">chrispecmusic.com</a>.<br>
-<a href="${unsubscribePage}" style="color:#8a8588">Unsubscribe</a>
+<tr><td style="padding:20px 16px">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:separate;background:${C.deep};border-radius:6px">
+<tr><td style="height:8px;line-height:8px;font-size:0">&nbsp;</td></tr>${rows}
+<tr><td style="height:8px;line-height:8px;font-size:0">&nbsp;</td></tr>
+</table>
+</td></tr>
+<tr><td align="center" style="padding:8px 20px 28px">
+<a href="${SITE}/events" style="background:${C.white};color:${C.charcoal};text-decoration:none;padding:14px 26px;border-radius:6px;display:inline-block;font-weight:bold;font-size:15px">Details, maps &amp; add to calendar</a>
+</td></tr>
+<tr><td align="center" style="padding:0 20px 36px;font-size:16px;line-height:1.5;color:${C.white}">
+Hope to see you there!<br><b>Chris</b>
+</td></tr>
+</table>
+</td></tr>
+<tr><td align="center" style="background:${C.charcoal};padding:20px 24px;color:${C.footer};font-size:12px;line-height:1.6;font-family:${FONT}">
+You're getting this because you signed up for gig alerts at <a href="${SITE}" style="color:${C.footer}">chrispecmusic.com</a>.<br>
+<a href="${unsubscribePage}" style="color:${C.footer}">Unsubscribe</a>
 </td></tr>
 </table>
 </div>`;

@@ -8,6 +8,12 @@ on:
       - 'backend/**'
       - '.github/workflows/deploy-backend.yml'
 
+# id-token lets the job ask GitHub for a short-lived OIDC token, which AWS
+# trades for temporary credentials. No AWS key is stored in GitHub secrets.
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -39,8 +45,8 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          # Can only update the three site Lambdas, and only from main.
+          role-to-assume: arn:aws:iam::533266976996:role/github-deploy-chrispecmusic
           aws-region: us-east-2
 
       - name: Deploy Lambda Functions

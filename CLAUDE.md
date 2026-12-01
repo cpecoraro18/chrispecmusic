@@ -97,6 +97,6 @@ There is no local Lambda emulator configured — testing typically means deployi
 Two GitHub Actions workflows, both triggered on push to `main` and path-scoped to their half of the repo:
 
 - `.github/workflows/deploy-frontend.yml` — runs `npx nuxi generate` in `frontend/`, force-pushes the generated `frontend/.output/public` contents to the `gh-pages` branch (with a `CNAME` for chrispecmusic.com) for GitHub Pages.
-- `.github/workflows/deploy-backend.yml` — zips each `backend/*/` folder (after `npm install`) and pushes it with `aws lambda update-function-code` per function, using `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` secrets, region `us-east-2`.
+- `.github/workflows/deploy-backend.yml` — zips each `backend/*/` folder (after `npm install`) and pushes it with `aws lambda update-function-code` per function, region `us-east-2`. It authenticates through GitHub OIDC by assuming the IAM role `github-deploy-chrispecmusic`, which has no stored keys and can only update the code of `getWebsitePhotos`, `sendContactEmail` and `getCalendarEvents`, and only from `main`. **A new function folder must also be added to that role's policy, or its deploy will fail with AccessDenied.**
 
 There's no staging environment — pushing to `main` deploys straight to production for both halves.

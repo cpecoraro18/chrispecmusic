@@ -15,7 +15,7 @@ export const PLATFORM_PENDING = '#';
  * album grid on /portfolio. Paste the playlist's share link (Share > Copy link
  * to playlist) or just its ID. Left empty, the player is not shown.
  */
-export const BASS_PLAYLIST = '';
+export const BASS_PLAYLIST = 'https://open.spotify.com/playlist/5pl4NJzYqJLo46o36fxIYC';
 
 export interface Platform {
   name: string;

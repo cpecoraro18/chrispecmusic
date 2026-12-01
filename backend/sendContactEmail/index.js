@@ -68,6 +68,55 @@ const RECAPTCHA_CONFIG_ERRORS = new Set([
     'bad-request',
 ]);
 
+/**
+ * The confirmation a visitor gets right after submitting the form.
+ *
+ * Fixed text on purpose: nothing the visitor typed (name, message, link) is
+ * echoed back. The form lets anyone enter any address, so an auto-reply that
+ * repeated their input would let a spammer send their own text, from this
+ * domain, to whoever they liked. With fixed text the worst they can do is make
+ * a stranger receive one polite "thanks", and reCAPTCHA plus the API's rate
+ * limit keep even that small.
+ *
+ * Prices are linked rather than written in, so they can't drift from the site.
+ */
+const AUTO_REPLY_SUBJECT = 'Thanks for reaching out - Chris Pec Music';
+const AUTO_REPLY_TEXT = `Hi,
+
+Thanks for getting in touch! Your message came through, and I'll get back to you personally within a day, usually sooner.
+
+While you wait:
+- Session pricing and what's included: https://chrispecmusic.com/book-session
+- Hear my bass work: https://chrispecmusic.com/portfolio
+
+If you have a demo, chart or reference track you didn't include, just reply to this email with a link.
+
+Talk soon,
+Chris Pecoraro
+Session bassist, Chicago
+https://chrispecmusic.com
+`;
+
+async function sendAutoReply(to) {
+    try {
+        await ses.sendEmail({
+            Destination: { ToAddresses: [to] },
+            ReplyToAddresses: [EMAIL_ADDRESS],
+            Message: {
+                Body: { Text: { Data: AUTO_REPLY_TEXT } },
+                Subject: { Data: AUTO_REPLY_SUBJECT },
+            },
+            Source: `Chris Pecoraro <${EMAIL_ADDRESS}>`,
+        }).promise();
+        recordOutcome('AutoReplySent', 'sent');
+    } catch (error) {
+        // Expected while SES is still in sandbox mode (it can only send to
+        // verified addresses). Logged and counted, never surfaced to the visitor.
+        console.error('Auto-reply failed:', error.message);
+        recordOutcome('AutoReplyFailed', error.code || 'ses_error');
+    }
+}
+
 exports.handler = async (event) => {
     try {
         let body;
@@ -202,6 +251,10 @@ exports.handler = async (event) => {
         // identical to one that is broken, and this is what proves the metric
         // pipeline is alive.
         recordOutcome('Success', 'sent');
+
+        // Only after the inquiry itself is safely in Chris's inbox. A failed
+        // auto-reply must never turn a delivered inquiry into an error.
+        await sendAutoReply(email);
 
         return {
             statusCode: 200,

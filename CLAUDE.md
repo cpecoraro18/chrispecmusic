@@ -60,7 +60,13 @@ The handler emits its own metrics in embedded metric format instead, under the
 `ChrisPecMusic/ContactForm` namespace with a `Function` dimension: `Failure`
 (SES rejected the send, Google was unreachable, the reCAPTCHA secret is wrong),
 `Rejected` (a low reCAPTCHA score — the system working, never alarm on it), and
-`Success`. Alarming on `Failure` catches the lost inquiries; the built-in
+`Success`; plus `AutoReplySent` / `AutoReplyFailed` for the fixed-text
+confirmation emailed to the visitor after their inquiry is delivered (it never
+echoes their input, so the form can't be used to relay spam; a failure there is
+logged and never affects the response). The CloudWatch alarms
+`contact-form-inquiry-failed` (on `Failure`) and `contact-form-crashed` (on
+`Errors` + `Throttles`) email contact@chrispecmusic.com through the SNS topic
+`aws-account-alerts`. Alarming on `Failure` catches the lost inquiries; the built-in
 `Errors` and `Throttles` metrics still cover the crashes and timeouts that
 happen before any log line runs, so both are worth watching.
 

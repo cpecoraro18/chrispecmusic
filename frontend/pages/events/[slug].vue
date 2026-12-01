@@ -89,6 +89,33 @@
             >
               Get directions
             </a>
+            <!-- A small menu rather than two more buttons: which one is right
+                 depends on the visitor's phone, and three buttons in a row
+                 bury "Get directions". -->
+            <div v-if="calendar.google" ref="calendarMenu" class="add-calendar" @keydown.esc="calendarOpen = false">
+              <button
+                class="btn btn-ghost"
+                type="button"
+                aria-haspopup="true"
+                :aria-expanded="calendarOpen"
+                aria-controls="add-calendar-options"
+                @click="calendarOpen = !calendarOpen"
+              >
+                Add to calendar
+              </button>
+              <ul v-show="calendarOpen" id="add-calendar-options" class="add-calendar-menu">
+                <li>
+                  <a :href="calendar.google" target="_blank" rel="noopener" @click="addedToCalendar('google')">
+                    Google Calendar
+                  </a>
+                </li>
+                <li>
+                  <a :href="calendar.ics" :download="calendar.filename" @click="addedToCalendar('ics')">
+                    Apple / Outlook
+                  </a>
+                </li>
+              </ul>
+            </div>
             <button class="btn btn-ghost" type="button" @click="share">{{ shareLabel }}</button>
           </div>
 
@@ -112,7 +139,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { googleCalendarUrl, icsDataUrl } from '~/utils/calendarLinks';
 import {
   formatEvents,
   formatLongDate,
@@ -184,6 +212,35 @@ function mapLink(query) {
 function mapEmbed(query) {
   return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=15&output=embed`;
 }
+
+const calendarOpen = ref(false);
+const calendarMenu = ref(null);
+
+/** Both calendar targets for the current gig, or nulls before it has loaded. */
+const calendar = computed(() => {
+  if (!event.value) return { google: null, ics: null, filename: '' };
+  const pageUrl = `${SITE_URL}${route.path}`;
+  return {
+    google: googleCalendarUrl(event.value, pageUrl),
+    ics: icsDataUrl(event.value, pageUrl),
+    filename: `${slug.value}.ics`,
+  };
+});
+
+function addedToCalendar(kind) {
+  calendarOpen.value = false;
+  trackEvent('add_to_calendar', { method: kind, event_slug: slug.value });
+}
+
+/** Closes the menu on a tap anywhere else, as a menu is expected to. */
+function closeCalendarOnOutsideClick(e) {
+  if (calendarOpen.value && calendarMenu.value && !calendarMenu.value.contains(e.target)) {
+    calendarOpen.value = false;
+  }
+}
+
+onMounted(() => document.addEventListener('click', closeCalendarOnOutsideClick));
+onBeforeUnmount(() => document.removeEventListener('click', closeCalendarOnOutsideClick));
 
 const shareLabel = ref('Copy link');
 
@@ -434,6 +491,40 @@ a.poster-place:focus-visible .poster-address {
   gap: 0.75rem;
 }
 
+.add-calendar {
+  position: relative;
+}
+
+.add-calendar-menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.4rem);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 100%;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background-color: var(--card-bg);
+  border: 1px solid rgba(var(--card-text-rgb), 0.15);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  white-space: nowrap;
+}
+
+.add-calendar-menu a {
+  display: block;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  color: var(--card-text);
+  text-decoration: none;
+}
+
+.add-calendar-menu a:hover,
+.add-calendar-menu a:focus-visible {
+  background-color: rgba(var(--card-text-rgb), 0.1);
+}
+
 /* Boxed by aspect-ratio when stacked, so it stays proportionate down to a
    phone; beside the poster it stretches to the poster's height instead. */
 .event-map {
@@ -456,8 +547,13 @@ a.poster-place:focus-visible .poster-address {
   }
 
   /* Full width so neither wraps to a lonely second row. */
-  .event-actions .btn {
+  .event-actions .btn,
+  .event-actions .add-calendar {
     flex: 1 1 100%;
+  }
+
+  .add-calendar .btn {
+    width: 100%;
   }
 }
 </style>

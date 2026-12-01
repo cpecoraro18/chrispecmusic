@@ -10,8 +10,11 @@ const SITE_URL = 'https://chrispecmusic.com';
  *
  * /links is a link-in-bio page reached from Instagram and YouTube, not from
  * search. It was competing with the homepage for searches on the name.
+ *
+ * /gig-alerts is where the confirm and unsubscribe links in gig alert emails
+ * land. The sign-up itself lives on /events.
  */
-const EXCLUDED_ROUTES = new Set(['/links']);
+const EXCLUDED_ROUTES = new Set(['/links', '/gig-alerts']);
 
 /**
  * Relative crawl priority. Anything not listed falls back to DEFAULT_PRIORITY.

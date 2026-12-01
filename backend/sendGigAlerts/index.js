@@ -6,6 +6,9 @@
  * Either one sends nothing when there are no shows in its window, so fans hear
  * about a busy weekend once, and about an empty month not at all.
  *
+ * The weekly email marks gigs created in Google Calendar after this month's
+ * monthly email went out as "Just added", since monthly readers haven't seen them.
+ *
  * The weekly email is skipped on a Monday that falls on the 1st-3rd: the
  * monthly email went out within the last three days and already listed that
  * week's shows.
@@ -141,21 +144,67 @@ function when(event) {
 
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-function compose(kind, gigs, now) {
+/**
+ * When this month's monthly email went out: 10 AM Chicago on the 1st, the time
+ * the gig-alerts-monthly schedule runs. Keep the two in step.
+ */
+function lastMonthlySend(now) {
+    const { year, month } = chicagoParts(now);
+    return new Date(chicagoMidnight(year, month, 1).getTime() + 10 * 60 * 60 * 1000);
+}
+
+/**
+ * Whether a gig went into the calendar after this month's monthly email, so the
+ * weekly one can flag it: people who read the monthly list haven't seen it.
+ * Google's `created` is when the entry was first made; moving a gig's time
+ * later doesn't count as new. If no monthly went out this month (there were no
+ * gigs then), everything in the weekly genuinely is new to subscribers.
+ */
+function isNewSinceMonthly(event, now) {
+    const created = event.created ? new Date(event.created) : null;
+    return Boolean(created) && created > lastMonthlySend(now);
+}
+
+/**
+ * Whether this month's monthly email actually went out. It only sends when
+ * the month had gigs, so: did any of this month's gigs exist in the calendar
+ * before it ran? Without one, nothing was announced, and calling every gig
+ * "just added" would be noise.
+ */
+function monthlyWentOut(monthGigs, now) {
+    const sentAt = lastMonthlySend(now);
+    return monthGigs.some((g) => g.created && new Date(g.created) <= sentAt);
+}
+
+function compose(kind, gigs, now, { flagNew = false } = {}) {
     const monthName = now.toLocaleDateString('en-US', { timeZone: TZ, month: 'long' });
     const count = gigs.length === 1 ? '1 show' : `${gigs.length} shows`;
 
-    const subject = kind === 'monthly'
-        ? `Shows in ${monthName}: ${count} - Chris Pecoraro`
-        : gigs.length === 1
-            ? `This week: ${act(gigs[0])} at ${where(gigs[0]).split(',')[0]} - Chris Pecoraro`
-            : `This week: ${count} - Chris Pecoraro`;
+    const lines = gigs.map((g) => ({
+        when: when(g),
+        act: act(g),
+        where: where(g),
+        isNew: flagNew && isNewSinceMonthly(g, now),
+    }));
+    const added = lines.filter((l) => l.isNew).length;
 
-    const intro = kind === 'monthly'
-        ? `Here's where I'm playing in ${monthName}:`
-        : gigs.length === 1 ? `I'm playing this week:` : `I'm playing ${gigs.length} shows this week:`;
+    let subject;
+    let intro;
+    if (kind === 'monthly') {
+        subject = `Shows in ${monthName}: ${count} - Chris Pecoraro`;
+        intro = `Here's where I'm playing in ${monthName}:`;
+    } else if (gigs.length === 1) {
+        subject = `This week: ${act(gigs[0])} at ${where(gigs[0]).split(',')[0]}${added ? ' (just added)' : ''} - Chris Pecoraro`;
+        intro = added ? `Just added since my monthly email, I'm playing this week:` : `I'm playing this week:`;
+    } else {
+        subject = `This week: ${count}${added ? ` (${added} just added)` : ''} - Chris Pecoraro`;
+        intro = added === gigs.length
+            ? `I'm playing ${gigs.length} shows this week, all added since my monthly email:`
+            : added
+                ? `I'm playing ${gigs.length} shows this week, including ${added === 1 ? 'one' : added} added since my monthly email:`
+                : `I'm playing ${gigs.length} shows this week:`;
+    }
 
-    const lines = gigs.map((g) => ({ when: when(g), act: act(g), where: where(g) }));
     return { subject, intro, lines };
 }
 
@@ -165,7 +214,7 @@ function render({ intro, lines }, token) {
 
 ${intro}
 
-${lines.map((l) => `${l.when}\n${l.act}${l.where ? ` - ${l.where}` : ''}`).join('\n\n')}
+${lines.map((l) => `${l.isNew ? 'JUST ADDED\n' : ''}${l.when}\n${l.act}${l.where ? ` - ${l.where}` : ''}`).join('\n\n')}
 
 Details, maps and "add to calendar": ${SITE}/events
 
@@ -179,6 +228,7 @@ Unsubscribe: ${unsubscribePage}
 
     const rows = lines.map((l) => `
 <tr><td style="padding:14px 0;border-top:1px solid #e3ddd2">
+${l.isNew ? '<div style="display:inline-block;margin-bottom:6px;padding:2px 8px;border-radius:4px;background:#34414B;color:#ffffff;font-size:11px;font-weight:bold;letter-spacing:.08em">JUST ADDED</div>' : ''}
 <div style="font-size:13px;font-weight:bold;letter-spacing:.04em;text-transform:uppercase;color:#516371">${escapeHtml(l.when)}</div>
 <div style="font-size:18px;font-weight:bold;color:#2B2E31;margin-top:2px">${escapeHtml(l.act)}</div>
 ${l.where ? `<div style="font-size:15px;color:#5b5f63">${escapeHtml(l.where)}</div>` : ''}
@@ -249,7 +299,12 @@ exports.handler = async (input = {}) => {
     console.log(`${kind}: ${gigs.length} gig(s) between ${from.toISOString()} and ${to.toISOString()}`);
     if (!gigs.length) return { sent: 0, reason: 'no-gigs' };
 
-    const message = compose(kind, gigs, now);
+    let flagNew = false;
+    if (kind === 'weekly') {
+        const month = windowFor('monthly', now);
+        flagNew = monthlyWentOut(await fetchGigs(month.from, month.to), now);
+    }
+    const message = compose(kind, gigs, now, { flagNew });
     const recipients = input.onlyTo
         ? [{ email: input.onlyTo, token: '0'.repeat(48) }]
         : await confirmedSubscribers();

@@ -97,11 +97,9 @@ async function fetchGigs(from, to) {
         },
     });
 
-    return (data.items || []).filter((event) => {
-        if (event.status === 'cancelled' || event.visibility === 'private') return false;
-        // Anything written as private stays off the list.
-        return !/\bprivate\b/i.test(`${event.summary || ''} ${event.description || ''}`);
-    });
+    // Everything on the gigs calendar is public by design, so the emails list
+    // exactly what the Events page shows. Only cancelled entries are dropped.
+    return (data.items || []).filter((event) => event.status !== 'cancelled');
 }
 
 /** "Sean McKee Band" from "Sean McKee Band @ Rosa's Lounge". */

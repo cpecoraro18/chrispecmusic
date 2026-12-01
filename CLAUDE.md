@@ -31,6 +31,8 @@ Each subfolder is one independently deployable Lambda function (matching AWS fun
 - `sendContactEmail/` — validates a reCAPTCHA v3 token, then emails the contact-form submission via AWS SES.
 - `getCalendarEvents/` — reads upcoming events from a Google Calendar via a service account (`google-auth-library`), used by `EventsList.vue`.
 - `getWebsitePhotos/` — paginated listing of the photo gallery from the `chrispecphotos` S3 bucket, used by `pages/photos.vue`.
+- `gigAlerts/` — gig alert sign-up, behind `POST /alerts/subscribe|confirm|unsubscribe`. Double opt-in: sign-up stores the address as `pending` in the DynamoDB table `gig-alert-subscribers` (key `email`, GSI `token-index`) and emails a confirmation link to `/gig-alerts?confirm=<token>` (`pages/gig-alerts.vue`), which POSTs the confirm. Confirm/unsubscribe are POST-only on purpose: mail scanners open every link, so a GET must never change anything. Sign-up form is `components/GigAlertsSignup.vue` on the Events page.
+- `sendGigAlerts/` — not behind API Gateway. EventBridge Scheduler (`gig-alerts-monthly`: 1st, `gig-alerts-weekly`: Mondays, both 10 AM America/Chicago, no retries so a partial failure never double-sends) invokes it with `{kind}`. It emails confirmed subscribers the gigs in that month/week, and sends nothing when there are none; the weekly is skipped on the 1st-3rd since the monthly just covered it. Events with "private" in the title or description, or private visibility, are left out. `{kind, onlyTo, dryRun}` in a manual invoke sends to one address / logs instead of sending. Every email carries one-click `List-Unsubscribe`. The alarm `gig-alerts-problem` covers crashes and failed sends.
 
 ### Media on S3
 

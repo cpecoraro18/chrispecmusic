@@ -9,6 +9,11 @@
         <events-list :show-heading="false" />
       </div>
     </section>
+    <section class="section-tight pt-0">
+      <div class="container">
+        <gig-alerts-signup placement="events" />
+      </div>
+    </section>
   </div>
 </template>
 

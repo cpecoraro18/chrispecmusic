@@ -1,0 +1,2 @@
+# Installed per function by the deploy workflow; never committed.
+backend/*/node_modules/

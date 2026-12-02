@@ -4,7 +4,6 @@
          a small icon that reads as "copy link". This header says what it is
          and links to it plainly, like Spotify's player does. -->
     <div class="yt-head">
-      <img src="/img/youtube-logo.svg" alt="" class="yt-logo" width="36" height="32" />
       <div class="yt-info">
         <span class="yt-kicker">YouTube playlist</span>
         <span class="yt-list-name">{{ name || 'Playlist' }}</span>
@@ -199,12 +198,6 @@ onBeforeUnmount(() => {
   padding: 1rem 1.25rem;
 }
 
-.yt-logo {
-  flex: 0 0 auto;
-  width: 2.25rem;
-  height: auto;
-}
-
 .yt-info {
   flex: 1;
   min-width: 0;
@@ -330,10 +323,6 @@ onBeforeUnmount(() => {
   color: rgba(255, 255, 255, 0.55);
 }
 
-.yt-track.active .yt-title {
-  color: #ff4e45;
-}
-
 .yt-dur {
   font-size: 0.85rem;
   color: rgba(255, 255, 255, 0.5);
@@ -351,7 +340,7 @@ onBeforeUnmount(() => {
 .yt-bars i {
   width: 3px;
   height: 100%;
-  background-color: #ff4e45;
+  background-color: #fff;
   animation: yt-bounce 0.9s ease-in-out infinite;
 }
 

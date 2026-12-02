@@ -28,6 +28,7 @@
           <YouTubePlaylistEmbed
             v-if="BASS_PLAYLISTS.youtube"
             :playlist="BASS_PLAYLISTS.youtube"
+            :tracks="bassPlaylist.tracks"
             title="YouTube playlist: every song Chris Pecoraro plays bass on"
           />
           <SpotifyEmbed
@@ -104,6 +105,8 @@
 import { videos } from '~/data/videos';
 import { creditLine } from '~/data/credits';
 import { BASS_PLAYLISTS } from '~/data/discography';
+// Written by the build from the YouTube playlist; see scripts/fetch-bass-playlist.mjs.
+import bassPlaylist from '~/data/bass-playlist.json';
 
 const otherPlaylists = [
   { name: 'Spotify', url: BASS_PLAYLISTS.youtube ? BASS_PLAYLISTS.spotify : '', icon: '/img/spotify-logo.svg' },

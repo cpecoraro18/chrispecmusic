@@ -20,7 +20,9 @@ export const PLATFORM_PENDING = '#';
  *   that link is hidden.
  *
  * Keeping the playlists themselves current (adding a new song) is done in
- * each app; the site always shows whatever is in them.
+ * each app; the site always shows whatever is in them. The track list under
+ * the YouTube player is read from the playlist on every build and weekly
+ * (data/bass-playlist.json, scripts/fetch-bass-playlist.mjs); don't edit it.
  */
 export const BASS_PLAYLISTS = {
   youtube: 'https://www.youtube.com/playlist?list=PLXhcHgUQvlyI',

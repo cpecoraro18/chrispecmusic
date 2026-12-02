@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { generateSitemap } from './scripts/generate-sitemap.mjs'
+import { updateBassPlaylist } from './scripts/fetch-bass-playlist.mjs'
 
 const rootDir = dirname(fileURLToPath(import.meta.url))
 
@@ -25,12 +26,15 @@ export default defineNuxtConfig({
     // from the filesystem means adding a page is enough to list it.
     // Lives here rather than in an npm script because CI invokes
     // `npx nuxi generate` directly, which would skip package.json scripts.
-    'build:before': () => {
+    'build:before': async () => {
       const routes = generateSitemap(
         resolve(rootDir, 'pages'),
         resolve(rootDir, 'public/sitemap.xml')
       )
       console.info(`[sitemap] wrote ${routes.length} routes to public/sitemap.xml`)
+      // The track list under the YouTube player on /portfolio, read from the
+      // playlist itself so it never needs editing. Never fails the build.
+      await updateBassPlaylist()
     },
   },
   vite: {

@@ -29,7 +29,7 @@
             v-if="BASS_PLAYLISTS.youtube"
             :playlist="BASS_PLAYLISTS.youtube"
             :tracks="bassPlaylist.tracks"
-            title="YouTube playlist: every song Chris Pecoraro plays bass on"
+            :name="bassPlaylist.name"
           />
           <SpotifyEmbed
             v-else

@@ -112,7 +112,8 @@ export async function fetchBassPlaylist(link) {
     })(data);
 
     if (!tracks.length) throw new Error('found no videos on the page');
-    const out = JSON.stringify({ playlist: id, tracks }, null, 2) + '\n';
+    const name = data.metadata?.playlistMetadataRenderer?.title ?? '';
+    const out = JSON.stringify({ playlist: id, name, tracks }, null, 2) + '\n';
     let old = '';
     try { old = readFileSync(OUT, 'utf8'); } catch {}
     if (out !== old) writeFileSync(OUT, out);

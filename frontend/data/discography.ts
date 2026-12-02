@@ -11,11 +11,22 @@ import type { Credited } from './credits';
 export const PLATFORM_PENDING = '#';
 
 /**
- * The Spotify playlist of every song Chris plays bass on, embedded under the
- * album grid on /portfolio. Paste the playlist's share link (Share > Copy link
- * to playlist) or just its ID. Left empty, the player is not shown.
+ * The "every song I've played on" playlists, under the album grid on
+ * /portfolio. Paste each playlist's share link as-is (Share > Copy link).
+ *
+ * - youtube: shown as the player. Left empty, the Spotify player is shown
+ *   instead, so the section never disappears.
+ * - spotify / appleMusic: small "Also on" links under the player. Left empty,
+ *   that link is hidden.
+ *
+ * Keeping the playlists themselves current (adding a new song) is done in
+ * each app; the site always shows whatever is in them.
  */
-export const BASS_PLAYLIST = 'https://open.spotify.com/playlist/5pl4NJzYqJLo46o36fxIYC';
+export const BASS_PLAYLISTS = {
+  youtube: 'https://www.youtube.com/playlist?list=PLXhcHgUQvlyI',
+  spotify: 'https://open.spotify.com/playlist/5pl4NJzYqJLo46o36fxIYC',
+  appleMusic: '',
+};
 
 export interface Platform {
   name: string;

@@ -64,5 +64,6 @@ WebP (leave any other uncommitted work alone), push, and tell the user it will b
 couple of minutes once the "Deploy frontend" action finishes (`gh run watch` if they want to
 know when).
 
-Then suggest they also add it to their public "songs I've played on" Spotify playlist if
-`BASS_PLAYLIST` is set; the site can't do that for them.
+Then remind them to add it to their public "songs I've played on" playlists (each one set in
+`BASS_PLAYLISTS` in `frontend/data/discography.ts`: YouTube, Spotify, Apple Music); the site
+shows whatever is in them but can't add to them.

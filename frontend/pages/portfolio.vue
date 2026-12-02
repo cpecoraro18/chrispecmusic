@@ -23,9 +23,34 @@
 
         <!-- Every track in one player, for someone who wants to just press
              play rather than open the albums one at a time. -->
-        <div v-if="BASS_PLAYLIST" class="playlist">
+        <div v-if="BASS_PLAYLISTS.youtube || BASS_PLAYLISTS.spotify" class="playlist">
           <h3 class="playlist-title">Every song I've played on</h3>
-          <SpotifyEmbed :id="BASS_PLAYLIST" title="Spotify playlist: every song Chris Pecoraro plays bass on" />
+          <YouTubePlaylistEmbed
+            v-if="BASS_PLAYLISTS.youtube"
+            :playlist="BASS_PLAYLISTS.youtube"
+            title="YouTube playlist: every song Chris Pecoraro plays bass on"
+          />
+          <SpotifyEmbed
+            v-else
+            :id="BASS_PLAYLISTS.spotify"
+            title="Spotify playlist: every song Chris Pecoraro plays bass on"
+          />
+
+          <!-- Small links for people who'd rather listen in their own app.
+               Spotify is only listed here when it isn't already the player. -->
+          <p v-if="otherPlaylists.length" class="playlist-also">
+            <span>Also on</span>
+            <a
+              v-for="p in otherPlaylists"
+              :key="p.name"
+              :href="p.url"
+              target="_blank"
+              rel="noopener"
+              class="playlist-link"
+            >
+              <img :src="p.icon" alt="" width="18" height="18" />{{ p.name }}
+            </a>
+          </p>
         </div>
       </div>
     </section>
@@ -78,7 +103,12 @@
 <script setup>
 import { videos } from '~/data/videos';
 import { creditLine } from '~/data/credits';
-import { BASS_PLAYLIST } from '~/data/discography';
+import { BASS_PLAYLISTS } from '~/data/discography';
+
+const otherPlaylists = [
+  { name: 'Spotify', url: BASS_PLAYLISTS.youtube ? BASS_PLAYLISTS.spotify : '', icon: '/img/spotify-logo.svg' },
+  { name: 'Apple Music', url: BASS_PLAYLISTS.appleMusic, icon: '/img/apple-music-logo.svg' },
+].filter((p) => p.url);
 
 const {
   selected: selectedGenre,
@@ -146,6 +176,32 @@ useSeo({
 .playlist-title {
   font-size: 1.25rem;
   margin-bottom: 1.25rem;
+}
+
+/* Deliberately small: the player is the point, these are a courtesy. */
+.playlist-also {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: rgba(var(--fg-rgb), 0.65);
+}
+
+.playlist-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.playlist-link:hover,
+.playlist-link:focus-visible {
+  color: rgb(var(--fg-rgb));
+  text-decoration: underline;
 }
 
 /* The roles are worth stating, but not worth outranking the title of the

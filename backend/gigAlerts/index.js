@@ -23,7 +23,7 @@ const crypto = require('crypto');
 const axios = require('axios');
 const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
 const {
-    DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand, QueryCommand,
+    DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand, QueryCommand, ScanCommand,
 } = require('@aws-sdk/lib-dynamodb');
 const { SESv2Client, SendEmailCommand } = require('@aws-sdk/client-sesv2');
 
@@ -31,6 +31,8 @@ const TABLE = process.env.TABLE_NAME || 'gig-alert-subscribers';
 const FROM_ADDRESS = process.env.FROM_ADDRESS; // e.g. contact@chrispecmusic.com
 const RECAPTCHA_SECRET = process.env.RECAPTCHA_SECRET;
 const RECAPTCHA_SCORE_THRESHOLD = Number(process.env.RECAPTCHA_SCORE_THRESHOLD || 0.5);
+/** Where "new subscriber" notices go; defaults to the sending address. */
+const OWNER_ADDRESS = process.env.OWNER_ADDRESS || FROM_ADDRESS;
 const SITE = 'https://chrispecmusic.com';
 
 /** A pending sign-up isn't re-sent its confirmation more often than this. */
@@ -180,6 +182,57 @@ async function subscribe(body) {
     return respond(200, { status: 'success' });
 }
 
+async function confirmedSubscribers() {
+    const items = [];
+    let ExclusiveStartKey;
+    do {
+        const page = await db.send(new ScanCommand({
+            TableName: TABLE,
+            FilterExpression: '#s = :c',
+            ExpressionAttributeNames: { '#s': 'status' },
+            ExpressionAttributeValues: { ':c': 'confirmed' },
+            ExclusiveStartKey,
+        }));
+        items.push(...(page.Items ?? []));
+        ExclusiveStartKey = page.LastEvaluatedKey;
+    } while (ExclusiveStartKey);
+    return items.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+}
+
+const chicagoDate = (ms) => new Date(ms).toLocaleDateString('en-US', {
+    timeZone: 'America/Chicago', year: 'numeric', month: 'short', day: 'numeric',
+});
+
+/**
+ * Tells Chris someone new confirmed, with the whole confirmed list. Plain text
+ * only, so a subscriber's address can never inject markup into his inbox.
+ */
+async function notifyOwner(newEmail) {
+    const subscribers = await confirmedSubscribers();
+    const list = subscribers
+        .map((s, i) => `${i + 1}. ${s.email}  (confirmed ${chicagoDate(s.updatedAt)})`)
+        .join('\n');
+    await ses.send(new SendEmailCommand({
+        FromEmailAddress: `Chris Pec Music website <${FROM_ADDRESS}>`,
+        Destination: { ToAddresses: [OWNER_ADDRESS] },
+        Content: {
+            Simple: {
+                Subject: { Data: `New gig alert subscriber (${subscribers.length} total)` },
+                Body: {
+                    Text: {
+                        Data: `${newEmail} just confirmed their gig alert sign-up.
+
+All ${subscribers.length} confirmed subscribers, newest first:
+
+${list}
+`,
+                    },
+                },
+            },
+        },
+    }));
+}
+
 async function setStatus(token, status) {
     const item = await findByToken(token);
     if (!item) return respond(404, { status: 'invalid' });
@@ -192,6 +245,18 @@ async function setStatus(token, status) {
         ExpressionAttributeValues: { ':s': status, ':now': Date.now() },
     }));
     recordOutcome(status === 'confirmed' ? 'Confirmed' : 'Unsubscribed', 'ok');
+
+    // Only on a real new confirm: re-opening the confirm link mustn't re-notify.
+    // A failure here is logged and never affects the subscriber's response.
+    if (status === 'confirmed' && item.status !== 'confirmed') {
+        try {
+            await notifyOwner(item.email);
+            recordOutcome('OwnerNotified', 'sent');
+        } catch (error) {
+            console.error('Owner notification error:', error.message);
+            recordOutcome('OwnerNotifyFailed', 'ses_or_scan_error');
+        }
+    }
     return respond(200, { status });
 }
 

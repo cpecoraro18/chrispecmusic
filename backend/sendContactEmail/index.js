@@ -1,4 +1,4 @@
-const AWS = require('aws-sdk');
+const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 const axios = require('axios');
 
 const EMAIL_ADDRESS = process.env.EMAIL_ADDRESS;
@@ -7,7 +7,7 @@ const RECAPTCHA_SECRET = process.env.RECAPTCHA_SECRET;
 const AWS_REGION = process.env.AWS_REGION || 'us-east-2';
 const RECAPTCHA_SCORE_THRESHOLD = process.env.RECAPTCHA_SCORE_THRESHOLD || 0.5;
 
-const ses = new AWS.SES({ region: AWS_REGION });
+const ses = new SESClient({ region: AWS_REGION });
 
 // Caps on what a single submission can contain. Without these a bot can POST a
 // multi-megabyte body, which SES would reject anyway but only after we have
@@ -99,7 +99,7 @@ https://chrispecmusic.com
 
 async function sendAutoReply(to) {
     try {
-        await ses.sendEmail({
+        await ses.send(new SendEmailCommand({
             Destination: { ToAddresses: [to] },
             ReplyToAddresses: [EMAIL_ADDRESS],
             Message: {
@@ -107,13 +107,12 @@ async function sendAutoReply(to) {
                 Subject: { Data: AUTO_REPLY_SUBJECT },
             },
             Source: `Chris Pecoraro <${EMAIL_ADDRESS}>`,
-        }).promise();
+        }));
         recordOutcome('AutoReplySent', 'sent');
     } catch (error) {
-        // Expected while SES is still in sandbox mode (it can only send to
-        // verified addresses). Logged and counted, never surfaced to the visitor.
+        // Logged and counted, never surfaced to the visitor.
         console.error('Auto-reply failed:', error.message);
-        recordOutcome('AutoReplyFailed', error.code || 'ses_error');
+        recordOutcome('AutoReplyFailed', error.name || 'ses_error');
     }
 }
 
@@ -233,7 +232,7 @@ exports.handler = async (event) => {
         };
 
         try {
-            await ses.sendEmail(params).promise();
+            await ses.send(new SendEmailCommand(params));
         } catch (error) {
             console.error('SES error:', error);
             recordOutcome('Failure', 'ses_error');

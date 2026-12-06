@@ -1,5 +1,5 @@
-const AWS = require('aws-sdk');
-const s3 = new AWS.S3();
+const { S3Client, ListObjectsV2Command } = require('@aws-sdk/client-s3');
+const s3 = new S3Client({});
 
 // Photos returned per request: the whole gallery, at its current size. The
 // response is names and URLs only and the images lazy-load, so there is nothing
@@ -47,12 +47,13 @@ const listAllStems = async (bucketName) => {
   const stems = [];
   let ContinuationToken;
   do {
-    const data = await s3.listObjectsV2({
+    const data = await s3.send(new ListObjectsV2Command({
       Bucket: bucketName,
       Prefix: LIST_PREFIX,
       ContinuationToken,
-    }).promise();
-    for (const file of data.Contents) {
+    }));
+    // SDK v3 leaves Contents undefined (v2 gave []) when nothing matches.
+    for (const file of data.Contents ?? []) {
       if (file.Key === LIST_PREFIX) continue;
       stems.push(file.Key.slice(LIST_PREFIX.length).replace(/\.[^.]+$/, ''));
     }

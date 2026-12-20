@@ -242,10 +242,15 @@ useSeo({
   background-color: var(--charcoal);
 }
 
+/* Stretches to the card's full height, so a description that wraps to an
+   extra line can't leave dark strips above and below the photo's backdrop.
+   The min-height is the box's size when the text is short. */
 .gear-item-image {
   flex: 0 0 auto;
+  align-self: stretch;
   width: 7.5rem;
-  height: 6.5rem;
+  height: auto;
+  min-height: 6.5rem;
   padding: 0.6rem;
 }
 
@@ -274,7 +279,7 @@ useSeo({
 @media (max-width: 575.98px) {
   .gear-item-image {
     width: 6rem;
-    height: 5.5rem;
+    min-height: 5.5rem;
   }
 }
 </style>

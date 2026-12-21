@@ -382,9 +382,8 @@ watch(search, (term) => {
   max-height: 20rem;
   overflow-y: auto;
   padding: 0.35rem;
-  background-color: var(--charcoal);
+  background-color: var(--panel);
   border: 1px solid rgba(var(--fg-rgb), 0.2);
-  box-shadow: var(--shadow-lg);
 }
 
 .facet-option {
@@ -511,7 +510,6 @@ watch(search, (term) => {
   background-color: rgba(var(--fg-rgb), 0.08);
   border: 1px solid rgba(var(--fg-rgb), 0.18);
   color: var(--fg);
-  box-shadow: var(--shadow-lg);
   text-align: left;
 }
 

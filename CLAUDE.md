@@ -18,9 +18,11 @@ There is no shared code between the two halves and no local dev server/emulator 
 ### Frontend (`frontend/`)
 
 - `pages/` — one file per route (Nuxt file-based routing): `index`, `about`, `book-session`, `contact`, `events`, `gear`, `links`, `photos`, `portfolio`.
-- `components/` — shared building blocks: `ReviewList.vue` (hardcoded client testimonials pulled from Fiverr — edit this array directly to add reviews, there is no CMS/backend for reviews), `ContactForm.vue`, `EventsList.vue`, `BassAudioSamples.vue`, `DiscographyList.vue`, `SiteHeader.vue`, `SiteFooter.vue`, `SocialLinks.vue`.
+- `components/` — shared building blocks: `ReviewList.vue` (hardcoded client testimonials pulled from Fiverr — edit this array directly to add reviews, there is no CMS/backend for reviews), `ContactForm.vue`, `EventsList.vue`, `BassAudioSamples.vue`, `DiscographyList.vue`, `BottomSheet.vue`, `SwipeRow.vue`, `SiteHeader.vue`, `SiteFooter.vue`, `SocialLinks.vue`.
 - `nuxt.config.ts` — loads Bootstrap 5 (CSS/JS from CDN) and Font Awesome as global head assets, plus Google Tag Manager (GTM-MFS3DSBM). Custom Vite `rollupOptions` rename JS output to `assets/[name]-[hash].js`.
 - `public/` — static assets (favicon, sitemap, robots.txt, `audio/`, `img/`).
+- `BottomSheet.vue` is the site's pop-up: it slides up and drags closed on phones, and is a centred dialog on wider screens. It is built on Reka UI, whose Drawer is still **alpha**, so `reka-ui` is pinned to an exact version; after changing that version, open and drag closed a record and a gear item at phone size. Use it as `<LazyBottomSheet v-if>` so pages don't load Reka until it's needed. `SwipeRow.vue` is a grid that becomes a sideways-swiping row on phones, using native scroll-snap (no carousel library).
+- The look: one Daphne blue background for every section, set apart by hairlines; `--panel` cards with a `--line` border and no shadows; one small corner radius; left-aligned headings; Public Sans (self-hosted via Fontsource). Don't bring back alternating bands or cream cards. Everything on the gear page stays visible, with no tabs.
 - Styling is plain scoped `<style>` blocks per component using Bootstrap classes plus CSS custom properties (`--bg-grey`, `--text-color-dark`, `--bg-dark-blue`, etc.) for theming — no CSS framework like Tailwind.
 - The folders sit directly in `frontend/`, not in the `app/` folder Nuxt 4 uses by default; Nuxt detects this layout on its own. There are no Nitro server routes/API handlers.
 

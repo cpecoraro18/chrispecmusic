@@ -5,62 +5,69 @@
         <SectionHeader
           level="h1"
           title="Gear"
-          lead="The basses, amps, pedals, and microphones I use on sessions and live dates."
+          lead="The basses, amps, pedals, and microphones I use on sessions and live dates. Tap anything for details, and to hear it where I have a clip."
         />
 
-        <!-- Jumps to each section, in place of filter buttons: with the gear
-             grouped on the page, there is nothing left to filter. -->
-        <nav class="gear-jump" aria-label="Gear sections">
-          <a v-for="section in sections" :key="section.id" :href="`#${section.id}`">
-            {{ section.label }}<span class="gear-jump-count">{{ section.items.length }}</span>
-          </a>
-        </nav>
       </div>
     </section>
 
     <!-- The basses lead, shown large: they are what a client is choosing
-         between. Everything after is grouped by kind in compact cards. -->
-    <section
-      v-for="(section, index) in sections"
-      :id="section.id"
-      :key="section.id"
-      class="section-tight gear-section"
-      :class="{ 'band-deep': index % 2 === 0 }"
-    >
+         between. Everything after is grouped by kind, all of it in view. -->
+    <section id="basses" class="section-tight gear-section">
       <div class="container">
-        <h2 class="gear-section-title">{{ section.label }}</h2>
+        <h2>Basses</h2>
+        <SwipeRow :cols="6" class="basses">
+          <li v-for="item in basses" :key="item.name">
+            <button type="button" class="gear-tile" aria-haspopup="dialog" @click="show(item)">
+              <span class="gear-photo bass-photo" :class="{ 'bass-photo--turned': !item.portrait }">
+                <img :src="item.image" alt="" loading="lazy" decoding="async" />
+              </span>
+              <span class="gear-name">{{ item.name }}</span>
+            </button>
+          </li>
+        </SwipeRow>
+      </div>
+    </section>
 
-        <div v-if="section.feature" class="bass-grid">
-          <div
-            v-for="item in section.items"
-            :key="item.name"
-            :class="{ 'bass-portrait': item.portrait }"
-          >
-            <article class="bass-card">
-              <img :src="item.image" :alt="item.name" class="bass-image" loading="lazy" decoding="async" />
-              <div class="bass-body">
-                <h3 class="bass-name">{{ item.name }}</h3>
-                <p class="bass-copy">{{ item.description }}</p>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <div v-else class="row g-3">
-          <div v-for="item in section.items" :key="item.name" class="col-12 col-md-6">
-            <article class="gear-item">
-              <img :src="item.image" :alt="item.name" class="gear-item-image" loading="lazy" decoding="async" />
-              <div>
-                <!-- The kind, only where a section mixes kinds. -->
-                <p v-if="section.types.length > 1" class="gear-item-kind">{{ item.type }}</p>
-                <h3 class="gear-item-name">{{ item.name }}</h3>
-                <p class="gear-item-copy">{{ item.description }}</p>
-              </div>
-            </article>
-          </div>
+    <section class="section-tight gear-section gear-rest">
+      <div class="container gear-groups">
+        <div
+          v-for="section in sections"
+          :id="section.id"
+          :key="section.id"
+          class="gear-group"
+          :style="{ '--n': Math.min(section.items.length, 6) }"
+        >
+          <h2 class="h3">{{ section.label }}</h2>
+          <ul class="gear-grid" :class="{ 'gear-grid--pairs': section.items.length % 2 === 0 && section.items.length < 6 }">
+            <li v-for="item in section.items" :key="item.name">
+              <button type="button" class="gear-tile" aria-haspopup="dialog" @click="show(item)">
+                <span class="gear-photo"><img :src="item.image" alt="" loading="lazy" decoding="async" /></span>
+                <span class="gear-name">{{ item.name }}</span>
+              </button>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
+
+    <LazyBottomSheet v-if="active" v-model:open="open" :title="active.name" :subtitle="active.type">
+      <span class="gear-photo gear-photo--large" :class="{ 'gear-photo--tall': active.portrait }">
+        <img :src="active.image" :alt="active.name" />
+      </span>
+      <p class="mt-3 mb-0">{{ active.description }}</p>
+      <template v-if="clips.length">
+        <h3 class="h4 mt-4 mb-0">Hear it</h3>
+        <ul class="sheet-links">
+          <li v-for="clip in clips" :key="clip.id">
+            <NuxtLink :to="{ path: '/', query: { clip: clip.id }, hash: '#sounds' }" class="sheet-link">
+              <AppIcon name="circle-play" />
+              {{ clip.title }}
+            </NuxtLink>
+          </li>
+        </ul>
+      </template>
+    </LazyBottomSheet>
 
     <CtaBand
       title="Want these tones on your track?"
@@ -75,22 +82,40 @@
 import { gear } from '~/data/gear';
 
 /**
- * The page's sections, in order, and which gear types land in each. A type
- * not listed here doesn't appear on the page, so a new one needs adding.
+ * The sections under the basses, in order, and which gear types land in each.
+ * A type not listed here doesn't appear on the page, so a new one needs adding.
  */
 const GEAR_SECTIONS = [
-  { id: 'basses', label: 'Basses', types: ['Bass'], feature: true },
+  { id: 'pedals', label: 'Pedals', types: ['Pedal'] },
   { id: 'amps', label: 'Amps & cabinets', types: ['Amp', 'Cabinet'] },
   { id: 'dis', label: 'DIs', types: ['DI'] },
-  { id: 'pedals', label: 'Pedals', types: ['Pedal'] },
   { id: 'mics', label: 'Microphones', types: ['Microphone'] },
   { id: 'board', label: 'Board & power', types: ['Pedalboard', 'Power Supply'] },
 ];
 
+const basses = gear.filter((item) => item.type === 'Bass');
 const sections = GEAR_SECTIONS.map((section) => ({
   ...section,
   items: gear.filter((item) => section.types.includes(item.type)),
 })).filter((section) => section.items.length);
+
+const active = ref(null);
+const open = ref(false);
+
+function show(item) {
+  active.value = item;
+  open.value = true;
+}
+
+// Fetched once the page is idle, so the first tap doesn't wait on it.
+onNuxtReady(() => prefetchComponents('BottomSheet'));
+
+/** The clips in "Hear the tones" that were played on, or through, this item. */
+const clips = computed(() =>
+  soundClips.filter(
+    (clip) => clip.bass === active.value?.name || clip.gear?.includes(active.value?.name)
+  )
+);
 
 useSeo({
   title: 'Gear | Chris Pecoraro, Chicago Bassist',
@@ -99,190 +124,153 @@ useSeo({
 </script>
 
 <style scoped>
-/* ---- Jump row ---- */
-.gear-jump {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  row-gap: 0.4rem;
-}
-
-.gear-jump a {
-  padding: 0.2rem 1rem;
-  color: var(--fg);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.gear-jump a + a {
-  border-left: 1px solid rgba(var(--fg-rgb), 0.25);
-}
-
-.gear-jump a:hover,
-.gear-jump a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-}
-
-.gear-jump-count {
-  margin-left: 0.35rem;
-  font-weight: 500;
-  opacity: 0.55;
-}
-
-/* ---- Sections ---- */
 .gear-section {
-  text-align: left;
   scroll-margin-top: 5rem; /* clears the fixed header when jumped to */
 }
 
-.gear-section-title {
-  margin-bottom: 1.75rem;
+.gear-section h2 {
+  margin-bottom: 1.25rem;
 }
 
-/* Charcoal cards with the photo on a light neutral grey: a plain backdrop
-   that neither tints the gear nor fights the Daphne page. Every product photo
-   has a transparent background so it sits straight on this; a new photo needs
-   one too, or it shows up as a box. The padding keeps the gear clear of the
-   edges. */
-.gear-section {
-  --gear-backdrop: #DEDCD8;
+.basses {
+  --swipe-item: min(38vw, 10.5rem);
 }
 
-.bass-image,
-.gear-item-image {
-  object-fit: contain;
-  background-color: var(--gear-backdrop);
-}
-
-/* ---- Basses: large ---- */
-.bass-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-}
-
-/* The upright takes the right column for two rows, beside the J and the
-   Mustang, so its tall photo gets a tall card and five basses fill the grid
-   with no card left on its own. Pinned to row 2: built for one portrait
-   bass, and a second would stack below it. On phones it is one card in a
-   single column, given a fixed height. */
-.bass-portrait .bass-image {
-  height: 26rem;
-  padding: 2rem;
-}
-
-@media (min-width: 768px) {
-  .bass-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .bass-portrait {
-    grid-column: 2;
-    grid-row: 2 / span 2;
-  }
-
-  /* Fills whatever height the two cards beside it set. A zero basis keeps
-     the 600 px photo from deciding the row height and stretching them. */
-  .bass-portrait .bass-image {
-    flex: 1 1 0;
-    height: 0;
-    min-height: 0;
-  }
-
-  /* Only the photo grows; the text stays at its natural height. */
-  .bass-portrait .bass-body {
-    flex: 0 0 auto;
-  }
-}
-
-.bass-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background-color: var(--charcoal);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-}
-
-.bass-image {
+/* ---- Tiles ---- */
+.gear-tile {
+  display: block;
   width: 100%;
-  height: clamp(12rem, 22vw, 16rem);
-  padding: 1.5rem 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  text-align: left;
 }
 
-.bass-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 1.5rem 1.6rem 1.6rem;
-}
-
-#app .bass-name {
-  margin-bottom: 0.6rem;
-  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.7rem);
-}
-
-.bass-copy {
-  flex: 1;
-  margin-bottom: 0;
-  color: var(--fg-soft);
-}
-
-/* ---- Everything else: compact ---- */
-.gear-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  height: 100%;
+/* Every product photo has a transparent background and sits on this pale
+   backdrop, which keeps the black gear visible; a new photo needs a
+   transparent background too, or it shows up as a box. */
+.gear-photo {
+  --pad: 14%;
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
-  padding-right: 1.1rem;
   border-radius: var(--radius-md);
-  background-color: var(--charcoal);
+  background-color: #E4EAEE;
 }
 
-/* Stretches to the card's full height, so a description that wraps to an
-   extra line can't leave dark strips above and below the photo's backdrop.
-   The min-height is the box's size when the text is short. `contain: size`
-   stops the photo's own proportions from setting the card's height: without
-   it, a tall photo (the mics, most pedals) stretched its card to 400 px+. */
-.gear-item-image {
-  flex: 0 0 auto;
-  align-self: stretch;
-  width: 7.5rem;
-  height: auto;
-  min-height: 6.5rem;
-  contain: size;
-  padding: 0.6rem;
+.gear-photo img {
+  position: absolute;
+  inset: var(--pad);
+  width: calc(100% - 2 * var(--pad));
+  height: calc(100% - 2 * var(--pad));
+  object-fit: contain;
+  transition: scale 0.25s ease;
 }
 
-.gear-item-kind {
-  margin: 0 0 0.15rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
+.gear-tile:hover img {
+  scale: 1.04;
 }
 
-#app .gear-item-name {
-  margin: 0 0 0.2rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-
-.gear-item-copy {
-  margin: 0;
+.gear-name {
+  display: block;
+  margin-top: 0.6rem;
   font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--fg-soft);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
-@media (max-width: 575.98px) {
-  .gear-item-image {
-    width: 6rem;
-    min-height: 5.5rem;
+/* ---- Basses ---- */
+.bass-photo {
+  --pad: 0.9rem;
+  height: 30rem;
+  aspect-ratio: auto;
+  container-type: size;
+}
+
+/* The electric basses are photographed lying down. Turned neck-up, they stand
+   next to the upright like a wall in a shop. */
+.bass-photo--turned img {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 92cqh;
+  max-width: none;
+  height: auto;
+  translate: -50% -50%;
+  rotate: -90deg;
+}
+
+/* ---- Everything else ---- */
+.main-content .gear-rest {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Tiles are a sixth of the row whatever the group, so short groups sit side
+   by side when they fit. */
+.gear-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3rem 1rem;
+}
+
+.gear-group {
+  --tile: calc((100% - 5rem) / 6);
+  width: calc(var(--tile) * var(--n) + 1rem * (var(--n) - 1));
+  scroll-margin-top: 6rem;
+}
+
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Pop-up ---- */
+.gear-photo--large {
+  --pad: 1rem;
+  height: 12rem;
+  aspect-ratio: auto;
+}
+
+.gear-photo--tall {
+  height: 20rem;
+}
+
+@media (max-width: 767.98px) {
+  .bass-photo {
+    height: 21rem;
+  }
+
+  .gear-groups {
+    gap: 2.5rem;
+  }
+
+  .gear-group {
+    width: 100%;
+  }
+
+  .gear-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 0.65rem;
+  }
+
+  .gear-grid .gear-name {
+    font-size: 0.82rem;
+  }
+
+  /* Groups of two or four fill a phone better two across. */
+  .gear-grid--pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gear-grid--pairs .gear-photo {
+    aspect-ratio: 4 / 3;
   }
 }
 </style>

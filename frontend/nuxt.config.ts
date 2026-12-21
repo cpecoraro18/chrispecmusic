@@ -10,7 +10,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2024-04-03',
   devtools: { enabled: true },
   ssr: true,
-  css: ['~/styles/main.css'],
+  css: ['@fontsource-variable/public-sans/wght.css', '~/styles/main.css'],
   features: {
     // Nuxt 4 inlines only component CSS by default. Inline main.css too, so the
     // first paint doesn't wait on one more stylesheet request.

@@ -49,7 +49,7 @@ const src = computed(() => {
 <style scoped>
 .spotify-embed {
   max-width: 48rem;
-  margin: 0 auto;
+  margin: 0;
 }
 
 .spotify-embed iframe {

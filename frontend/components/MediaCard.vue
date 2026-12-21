@@ -53,7 +53,6 @@ defineProps({
   border-radius: var(--radius-lg);
   background-color: var(--card);
   color: var(--text-color-dark);
-  box-shadow: var(--shadow-sm);
 }
 
 .media-card-body {

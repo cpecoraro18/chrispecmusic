@@ -62,7 +62,7 @@ export const discography: Album[] = [
     links: {
       'Spotify': 'https://open.spotify.com/track/05bRigqg2ZbDJOMlpR2DBv?si=b00825da317f473d',
       'Apple Music': 'https://music.apple.com/us/album/hold-on-single/6805040734',
-      'YouTube': 'https://www.youtube.com/watch?v=4w4s5Zdy1HM&list=RD4w4s5Zdy1HM&start_radio=1',
+      'YouTube': 'https://www.youtube.com/watch?v=4w4s5Zdy1HM',
     },
   },
   {
@@ -95,7 +95,7 @@ export const discography: Album[] = [
     links: {
       'Spotify': 'https://open.spotify.com/album/2Y3E1IBYxaMLrT14dZCobN?si=fzY5enVITxeg8ULQr5Ld9w',
       'Apple Music': 'https://music.apple.com/us/album/blades-and-bullets-single/1882020234',
-      'YouTube': 'https://www.youtube.com/watch?v=BKUFS1E5WuA&list=RDBKUFS1E5WuA&start_radio=1',
+      'YouTube': 'https://www.youtube.com/watch?v=BKUFS1E5WuA',
     },
   },
   {
@@ -106,7 +106,7 @@ export const discography: Album[] = [
     links: {
       'Spotify': 'https://open.spotify.com/track/27bVwMOxai0M5oGX7GfGLb?si=4e45518e92534d58',
       'Apple Music': 'https://music.apple.com/us/album/haunted-houses-single/1846783765',
-      'YouTube': 'https://www.youtube.com/watch?v=cj9yoAB-8vc&list=RDcj9yoAB-8vc&start_radio=1',
+      'YouTube': 'https://www.youtube.com/watch?v=cj9yoAB-8vc',
     },
   },
   {

@@ -10,7 +10,7 @@ This is the marketing website for Chris Pecoraro, a professional electric and up
 
 Two independently deployed halves in one repo:
 
-- `frontend/` — a Nuxt 3 (Vue 3) SSR site, statically generated (`nuxi generate`) and deployed to GitHub Pages, served at chrispecmusic.com.
+- `frontend/` — a Nuxt 4 (Vue 3) SSR site, statically generated (`nuxi generate`) and deployed to GitHub Pages, served at chrispecmusic.com.
 - `backend/` — a set of standalone AWS Lambda functions (plain Node.js, one `index.js` + `package.json` per folder, no shared framework), fronted by API Gateway at `https://api.chrispecmusic.com`, deployed to AWS S3/Lambda.
 
 There is no shared code between the two halves and no local dev server/emulator for the Lambdas — they're only reachable at the deployed `api.chrispecmusic.com` endpoints, so frontend components hit that URL directly (see `EventsList.vue`, `ContactForm.vue`, `pages/photos.vue`) even during local frontend development.
@@ -22,7 +22,7 @@ There is no shared code between the two halves and no local dev server/emulator 
 - `nuxt.config.ts` — loads Bootstrap 5 (CSS/JS from CDN) and Font Awesome as global head assets, plus Google Tag Manager (GTM-MFS3DSBM). Custom Vite `rollupOptions` rename JS output to `assets/[name]-[hash].js`.
 - `public/` — static assets (favicon, sitemap, robots.txt, `audio/`, `img/`).
 - Styling is plain scoped `<style>` blocks per component using Bootstrap classes plus CSS custom properties (`--bg-grey`, `--text-color-dark`, `--bg-dark-blue`, etc.) for theming — no CSS framework like Tailwind.
-- `frontend/server/` only contains a `tsconfig.json`; there are no Nitro server routes/API handlers in use.
+- The folders sit directly in `frontend/`, not in the `app/` folder Nuxt 4 uses by default; Nuxt detects this layout on its own. There are no Nitro server routes/API handlers.
 
 ### Backend (`backend/`)
 
@@ -81,7 +81,7 @@ All Lambdas read config from environment variables (SES sender address, reCAPTCH
 
 ### Frontend (`cd frontend`)
 
-- `npm install` — install dependencies (also runs `nuxt prepare` via `postinstall`)
+- `npm install` — install dependencies (needs Node 22.22.3+ or 24.15+; also runs `nuxt prepare` via `postinstall`)
 - `npm run dev` — start the Nuxt dev server
 - `npm run build` — production SSR build
 - `npm run generate` — static site generation (what CI uses for deployment)

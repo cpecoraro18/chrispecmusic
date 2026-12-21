@@ -8,12 +8,11 @@ The project is divided into two main parts: `frontend` and `backend`.
 
 ### Frontend
 
-The frontend is built with Nuxt 3 and includes the following directories:
+The frontend is built with Nuxt 4 and includes the following directories:
 
 - `components/`: Vue components used throughout the site.
 - `pages/`: Vue pages for different routes.
 - `public/`: Static assets.
-- `server/`: Server-side code.
 - `package.json`: Project dependencies and scripts.
 - `nuxt.config.ts`: Nuxt configuration file.
 

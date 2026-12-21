@@ -11,6 +11,16 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   ssr: true,
   css: ['~/styles/main.css'],
+  features: {
+    // Nuxt 4 inlines only component CSS by default. Inline main.css too, so the
+    // first paint doesn't wait on one more stylesheet request.
+    inlineStyles: true,
+  },
+  experimental: {
+    // The entry import map needs Safari 16.4+. Without it, older iPhones still
+    // get a working contact form (see build.target below).
+    entryImportMap: false,
+  },
   runtimeConfig: {
     public: {
       // The API Gateway in front of the Lambdas. Overridable at build time with
@@ -39,6 +49,10 @@ export default defineNuxtConfig({
   },
   vite: {
     build: {
+      // Vite's own default now starts at Safari 16.4 and writes media queries
+      // older browsers ignore, which would break the phone layout there. This
+      // is the browser list the site was built for under Nuxt 3.
+      target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
       rollupOptions: {
         output: {
           // Adjusting entry and chunk file names for JS files
@@ -96,7 +110,8 @@ export default defineNuxtConfig({
       ],
       noscript: [
         {
-          children: `<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MFS3DSBM"
+          tagPosition: 'bodyOpen',
+          innerHTML: `<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MFS3DSBM"
             height="0" width="0" style="display:none;visibility:hidden"></iframe>`,
         },
       ]

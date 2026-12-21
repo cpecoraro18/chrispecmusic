@@ -244,13 +244,16 @@ useSeo({
 
 /* Stretches to the card's full height, so a description that wraps to an
    extra line can't leave dark strips above and below the photo's backdrop.
-   The min-height is the box's size when the text is short. */
+   The min-height is the box's size when the text is short. `contain: size`
+   stops the photo's own proportions from setting the card's height: without
+   it, a tall photo (the mics, most pedals) stretched its card to 400 px+. */
 .gear-item-image {
   flex: 0 0 auto;
   align-self: stretch;
   width: 7.5rem;
   height: auto;
   min-height: 6.5rem;
+  contain: size;
   padding: 0.6rem;
 }
 

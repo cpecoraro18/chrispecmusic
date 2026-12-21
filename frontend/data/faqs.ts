@@ -40,10 +40,6 @@ export const sessionFaqs: Faq[] = [
     a: `${REVISION_ROUNDS.charAt(0).toUpperCase() + REVISION_ROUNDS.slice(1)} rounds of revisions are included with every song to adjust the part, tone, or feel. Beyond that, we agree on a price first.`,
   },
   {
-    q: 'What files will I get?',
-    a: `WAV files at your session’s sample rate, up to ${MAX_SAMPLE_RATE}, with DI and amp or mic on separate tracks to blend in your mix.`,
-  },
-  {
     q: 'Can you do a rush job?',
     a: 'Yes, for an extra fee. Send your deadline with the track and I’ll tell you what’s possible.',
   },
@@ -66,10 +62,6 @@ export const sessionFaqs: Faq[] = [
   {
     q: 'How does pricing and payment work?',
     a: 'I’ll quote based on the number of songs and what they need. When you’re happy with the final takes, you’ll get a link to pay securely online.',
-  },
-  {
-    q: 'Is the price per song?',
-    a: 'Yes. Every price on this page is per song, and the rate drops as the project grows.',
   },
   {
     q: 'Does upright cost more than electric?',
@@ -111,10 +103,6 @@ export const liveFaqs: Faq[] = [
     a: 'After the gig, by cash, check, or secure online payment.',
   },
   {
-    q: 'Do you play upright and electric bass?',
-    a: 'Yes, both. Let me know which you’d prefer.',
-  },
-  {
     q: 'Do you sing backing vocals?',
     a: 'No, I only play bass, so plan vocals around the rest of the band.',
   },
@@ -125,10 +113,6 @@ export const liveFaqs: Faq[] = [
   {
     q: 'Can you help with song selection or arrangements?',
     a: 'Yes. I’m happy to help with setlists, arrangements, and musical direction.',
-  },
-  {
-    q: 'Do you play private/corporate events?',
-    a: 'Yes, I regularly play weddings, private parties, and corporate events.',
   },
   {
     q: 'How far in advance should I book?',

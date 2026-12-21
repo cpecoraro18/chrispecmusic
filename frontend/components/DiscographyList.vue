@@ -15,6 +15,7 @@
     v-model:open="open"
     :title="active.name"
     :subtitle="`${active.artist} · ${active.year}`"
+    centered
   >
     <div class="detail">
       <!-- The record slides out of the sleeve as the pop-up opens, with the
@@ -131,13 +132,11 @@ const creditKey = (credit) => (typeof credit === 'string' ? credit : `${credit.r
 /* ---- Pop-up ---- */
 .detail {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
   gap: 1.25rem;
   margin-bottom: 0.75rem;
-}
-
-.detail > :last-child {
-  flex: 1 1 9rem;
+  text-align: center;
 }
 
 #app .detail-label {
@@ -163,16 +162,18 @@ const creditKey = (credit) => (typeof credit === 'string' ? credit : `${credit.r
 }
 
 /* ---- Cover and record ---- */
-/* Wide enough for the cover plus the part of the record that clears it. */
+/* As wide as the cover plus the part of the record that clears it, so the two
+   are centred as a pair. */
 .detail-art {
-  --cover: 8.5rem;
+  --cover: 10.5rem;
   position: relative;
-  width: calc(var(--cover) * 1.5);
+  width: calc(var(--cover) * 1.44);
   height: var(--cover);
 }
 
 .detail-cover {
   position: relative;
+  display: block; /* so the centred text around it can't shift it */
   z-index: 2;
   width: var(--cover);
   height: var(--cover);

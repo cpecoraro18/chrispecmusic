@@ -12,7 +12,7 @@
       >
         <DrawerHandle v-if="phone" class="sheet-grab" />
         <div class="sheet-body">
-          <div class="sheet-head">
+          <div class="sheet-head" :class="{ 'sheet-head--centered': centered }">
             <div>
               <component :is="parts.Title" as="h2" class="h3 sheet-title">{{ title }}</component>
               <p v-if="subtitle" class="sheet-subtitle">{{ subtitle }}</p>
@@ -50,6 +50,8 @@ defineProps({
   open: { type: Boolean, required: true },
   title: { type: String, required: true },
   subtitle: { type: String, default: '' },
+  /** Centres the title and subtitle. */
+  centered: { type: Boolean, default: false },
 });
 const emit = defineEmits(['update:open']);
 
@@ -169,6 +171,20 @@ function closeIfPulled() {
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 1.1rem;
+}
+
+/* Side padding the width of the close button keeps a long title clear of it. */
+.sheet-head--centered {
+  position: relative;
+  justify-content: center;
+  padding-inline: 2.5rem;
+  text-align: center;
+}
+
+.sheet-head--centered .sheet-close {
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 
 #app .sheet-title {

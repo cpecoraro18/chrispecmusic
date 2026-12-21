@@ -27,7 +27,7 @@
         <img :src="active.image" alt="" class="detail-cover" />
       </div>
       <div>
-        <h3 class="detail-label">Credits</h3>
+        <h3 class="visually-hidden">Credits</h3>
         <ul class="detail-credits">
           <li v-for="credit in creditsFor(active)" :key="creditKey(credit)">{{ formatCredit(credit) }}</li>
         </ul>
@@ -139,15 +139,20 @@ const creditKey = (credit) => (typeof credit === 'string' ? credit : `${credit.r
   text-align: center;
 }
 
-#app .detail-label {
-  margin-bottom: 0.4rem;
-  font-size: 0.95rem;
-}
-
+/* One line, "Bass · Mix", wrapping between credits when there are many. */
 .detail-credits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   margin: 0;
   padding: 0;
   list-style: none;
+  font-weight: 550;
+}
+
+.detail-credits li:not(:last-child)::after {
+  content: '·';
+  margin-inline: 0.5rem;
   color: var(--fg-soft);
 }
 

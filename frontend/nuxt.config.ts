@@ -86,7 +86,7 @@ export default defineNuxtConfig({
         // Warming the connection while the HTML is still parsing takes that off
         // the critical path.
         { rel: 'preconnect', href: 'https://cdn.jsdelivr.net', crossorigin: '' },
-        { rel: 'stylesheet', href: "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"},
+        { rel: 'stylesheet', href: "https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"},
       ],
       script: [
         // Deferred: it is not needed to paint, and without `defer` a
@@ -98,7 +98,7 @@ export default defineNuxtConfig({
         // The Font Awesome kit script used to sit here. Icons are now inline
         // SVGs rendered by components/AppIcon.vue, which drops a third-party
         // origin and the wait for that script before any icon could paint.
-        { src: "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js", defer: true },
+        { src: "https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js", defer: true },
         {
           innerHTML: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],

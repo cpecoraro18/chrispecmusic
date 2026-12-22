@@ -77,7 +77,6 @@ useSeo({
 
 <style scoped>
 .links-page {
-  text-align: center;
   padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
 }
 
@@ -91,6 +90,7 @@ useSeo({
   object-fit: cover;
   border-radius: 50%;
   border: 3px solid rgba(var(--fg-rgb), 0.25);
+  box-shadow: var(--shadow-lg);
 }
 
 .profile-tagline {
@@ -116,7 +116,7 @@ useSeo({
   color: var(--fg);
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.18s ease, border-color 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .link-button:hover,
@@ -124,12 +124,14 @@ useSeo({
   background-color: rgba(var(--fg-rgb), 0.12);
   border-color: var(--fg);
   color: var(--fg);
+  transform: translateY(-2px);
 }
 
 .link-button--primary {
   background-color: var(--fg);
   border-color: var(--fg);
   color: var(--on-fg);
+  box-shadow: var(--shadow-md);
 }
 
 .link-button--primary:hover,

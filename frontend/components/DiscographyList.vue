@@ -96,7 +96,7 @@ const creditKey = (credit) => (typeof credit === 'string' ? credit : `${credit.r
   color: var(--fg);
   font-size: 0.9rem;
   line-height: 1.35;
-  text-align: left;
+  text-align: center;
 }
 
 .album-image {
@@ -105,12 +105,15 @@ const creditKey = (credit) => (typeof credit === 'string' ? credit : `${credit.r
   aspect-ratio: 1 / 1;
   margin-bottom: 0.65rem;
   object-fit: cover;
-  border-radius: var(--radius-md);
-  transition: opacity 0.2s ease;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.album:hover .album-image {
-  opacity: 0.85;
+.album:hover .album-image,
+.album:focus-visible .album-image {
+  transform: translateY(-4px);
+  box-shadow: 0 0.625em 1.875em rgba(0, 0, 0, 0.5);
 }
 
 .album-name,

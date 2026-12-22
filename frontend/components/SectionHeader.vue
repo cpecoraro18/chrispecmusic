@@ -28,6 +28,6 @@ const alignClass = computed(() => (props.align === 'start' ? 'text-lg-start' : '
 
 // Tighter gap under the heading when a lead follows it, wider when the heading
 // is the last thing before the content.
-const headingClass = computed(() => (props.lead ? 'mb-2' : 'mb-4'));
-const leadClass = computed(() => (props.align === 'start' ? 'ms-lg-0 mb-4' : 'mb-4'));
+const headingClass = computed(() => (props.lead ? 'mb-3' : 'mb-5'));
+const leadClass = computed(() => (props.align === 'start' ? 'ms-lg-0 mb-5' : 'mb-5'));
 </script>

@@ -21,6 +21,8 @@ import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const BUCKET = 'chrispecphotos';
+/** The CloudFront distribution that serves the bucket. */
+const DISTRIBUTION = 'E33K2GHDHJAVPC';
 const WEB_EDGE = 1400;
 const QUALITY = 92;
 // Every object is served as immutable for a year, which is why an existing
@@ -125,6 +127,13 @@ function uploadPhoto(file, opts, work) {
     disposition: `attachment; filename=ChrisPecMusic-${stem}.jpg`,
   }, opts.dryRun);
   upload(web, `web/${stem}.webp`, { type: 'image/webp' }, opts.dryRun);
+
+  // CloudFront keeps its own copy of a replaced photo until told to drop it.
+  if (opts.replace && !opts.dryRun) {
+    run('aws', ['cloudfront', 'create-invalidation', '--distribution-id', DISTRIBUTION,
+      '--paths', `/web/${stem}.webp`, `/full/${stem}.jpg`]);
+    console.log('  cleared the old copy from CloudFront');
+  }
 
   return { name: stem, suggested };
 }

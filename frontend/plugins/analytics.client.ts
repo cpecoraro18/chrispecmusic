@@ -5,7 +5,8 @@
  *
  *   cta_click       an internal link to a page where a booking starts
  *   email_click     the mailto fallback, in the footer and under every CTA band
- *   outbound_click  Fiverr, Instagram, YouTube, Spotify, the S3 downloads
+ *   outbound_click  Fiverr, Instagram, YouTube, Spotify (photo downloads report it
+ *                   themselves, from pages/photos.vue)
  *
  * Delegation rather than per-link handlers because these links are spread over
  * ten pages and several components, and a CTA added later is tracked with no
@@ -29,7 +30,7 @@ export default defineNuxtPlugin(() => {
   /** What the visitor actually clicked, for telling one CTA from another. */
   function labelFor(anchor: HTMLAnchorElement): string {
     const text = anchor.textContent?.replace(/\s+/g, ' ').trim();
-    // Icon-only links (the social row, the photo download) have no text, so
+    // Icon-only links (the social row) have no text, so
     // fall back to the labels they carry for screen readers.
     const label = text || anchor.getAttribute('aria-label') || anchor.getAttribute('title') || '';
     return label.slice(0, 100);

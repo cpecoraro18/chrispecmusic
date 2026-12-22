@@ -32,17 +32,16 @@
                 <span class="visually-hidden">View larger</span>
               </button>
               <div class="photo-actions">
-                <!-- Links straight at the S3 original. No `download`
-                     attribute: it is ignored cross-origin, so the save is
-                     forced by the Content-Disposition set at upload time. -->
-                <a
-                  :href="photo.full"
+                <button
+                  type="button"
                   class="action-icon"
+                  :disabled="downloading !== null"
                   :title="`Download ${photo.name} at full resolution`"
+                  @click="downloadOriginal(photo)"
                 >
                   <AppIcon name="download" />
                   <span class="visually-hidden">Download {{ photo.name }} at full resolution</span>
-                </a>
+                </button>
               </div>
             </div>
           </div>
@@ -72,6 +71,11 @@
       </div>
     </section>
 
+    <!-- Above the lightbox, so it shows whichever button was pressed. -->
+    <p v-if="downloadFailed" class="download-error" role="alert">
+      The download couldn't start. Please try again.
+    </p>
+
     <!-- Lightbox -->
     <div
       v-if="modalPhoto"
@@ -86,9 +90,14 @@
       </button>
       <div class="modal-inner">
         <img :src="modalPhoto.web" :alt="modalPhoto.name" class="modal-image" />
-        <a :href="modalPhoto.full" class="btn btn-cta mt-3">
-          <AppIcon name="download" class="me-2" />Download full resolution
-        </a>
+        <button
+          type="button"
+          class="btn btn-cta mt-3"
+          :disabled="downloading !== null"
+          @click="downloadOriginal(modalPhoto)"
+        >
+          <AppIcon name="download" class="me-2" />{{ downloading ? 'Preparing…' : 'Download full resolution' }}
+        </button>
       </div>
     </div>
   </div>
@@ -107,6 +116,19 @@ const loadingPhotos = ref(false);
 const loadError = ref(false);
 
 const api = useApi();
+const { download, downloading, downloadFailed } = useDownload();
+
+/** The original shares the photo's name, in the bucket's full/ folder. */
+const downloadOriginal = (photo) => {
+  // Reported as outbound_click, as it was when this was a plain link to S3, so
+  // the existing Tag Manager trigger keeps counting it.
+  trackEvent('outbound_click', {
+    link_domain: 'chrispecphotos.s3.amazonaws.com',
+    link_url: `https://chrispecphotos.s3.amazonaws.com/full/${photo.name}.jpg`,
+    link_text: `Download ${photo.name} at full resolution`,
+  });
+  return download(`full/${photo.name}.jpg`);
+};
 
 // Each photo's tile shape comes from the API (photo-order.json in the Lambda),
 // so the mosaic is laid out before any image arrives. A photo not yet listed
@@ -271,7 +293,27 @@ onBeforeUnmount(() => {
   background-color: rgba(0, 0, 0, 0.6);
   color: var(--white);
   font-size: 1rem;
-  text-decoration: none;
+  border: none;
+}
+
+.action-icon:disabled {
+  opacity: 0.6;
+}
+
+.download-error {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  z-index: 1090;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  padding: 0.6rem 1rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--panel);
+  color: #ffb4ab;
 }
 
 .action-icon:hover {

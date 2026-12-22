@@ -15,13 +15,10 @@
  */
 
 /**
- * Base URL for the uncompressed masters — the same bucket getWebsitePhotos
- * reads, under an `audio-wav/` prefix. Uploaded with
- * `Content-Disposition: attachment`, which is what makes the browser save the
- * file rather than stream it; the `download` attribute on the link is ignored
- * because this is cross-origin.
+ * Folder of the uncompressed masters in the S3 bucket. They need a signed
+ * link; composables/useDownload.ts turns one of these paths into a download.
  */
-const AUDIO_MASTERS = 'https://chrispecphotos.s3.amazonaws.com/audio-wav';
+const AUDIO_MASTERS = 'audio-wav';
 
 export interface AudioSample {
   /** Stable key, also used as the DOM key for the toggle state. */
@@ -30,7 +27,7 @@ export interface AudioSample {
   /** Paths under public/ — MP3, what the <audio> element plays. */
   withDrums: string;
   withoutDrums: string;
-  /** Absolute S3 URLs — the uncompressed masters, offered as a download. */
+  /** Paths in the S3 bucket — the uncompressed masters, offered as a download. */
   withDrumsWav: string;
   withoutDrumsWav: string;
 }

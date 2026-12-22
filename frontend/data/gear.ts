@@ -46,14 +46,17 @@ const gearList = [
   { name: 'Aguilar Twin Filter', type: 'Pedal', image: '/img/gear/Aguilar-Filter-Twin.webp', description: 'Dual filter pedal for funky sweeps and vintage textures.' },
   { name: 'Damnation Audio MBD', type: 'Pedal', image: '/img/gear/MBD.webp', description: 'Bass distortion with depth, plus a blend knob to keep the low end intact.' },
   { name: 'Korg Pitchblack Advanced', type: 'Pedal', image: '/img/gear/Kork-Pitchblack-Advanced.webp', description: 'Reliable tuner with true bypass and clear visibility.' },
+  { name: 'Pedaltrain Nano', type: 'Pedalboard', image: '/img/gear/Pedaltrain-Nano.webp', description: 'Small, light pedalboard I use most of the time.' },
   { name: 'Pedaltrain Metro 20', type: 'Pedalboard', image: '/img/gear/Pedaltrain-Metro-20.webp', description: 'Compact pedalboard that keeps the essentials tight and tidy.' },
   { name: 'Cioks DC7', type: 'Power Supply', image: '/img/gear/Cioks-DC7.webp', description: 'Quiet, low-profile power supply that handles a full board with ease.' },
+  // Mics are ordered by type: large-diaphragm, dynamic, then small-diaphragm.
+  // Large first, so the pair shares a row in the phone's three columns.
+  { name: 'Audio-Technica AT2038', type: 'Microphone', image: '/img/gear/Audio-Technica-AT2038.webp', description: 'Solid condenser mic for upright bass, vocals, and more.' },
+  { name: 'AKG Perception 200', type: 'Microphone', image: '/img/gear/AKG-Perception-200.webp', description: 'Large-diaphragm condenser for a full, natural upright sound.' },
   { name: 'Shure SM57', type: 'Microphone', image: '/img/gear/Shure-SM57.webp', description: 'Classic dynamic mic that works anywhere and sounds great.' },
   { name: 'Electro-Voice RE20', type: 'Microphone', image: '/img/gear/EV-RE20.webp', description: 'Versatile dynamic mic, well suited to bass amps and vocals.' },
-  { name: 'Audio-Technica AT2038', type: 'Microphone', image: '/img/gear/Audio-Technica-AT2038.webp', description: 'Solid condenser mic for upright bass, vocals, and more.' },
   { name: 'Soyuz 013 FET', type: 'Microphone', image: '/img/gear/Soyuz-013-FET.webp', description: 'High-quality FET microphone with a warm, vintage sound.' },
   { name: 'Audio-Technica AT4041', type: 'Microphone', image: '/img/gear/Audio-Technica-AT4041.webp', description: 'Small-diaphragm condenser with a bright, detailed sound. Great on upright bass.' },
-  { name: 'AKG Perception 200', type: 'Microphone', image: '/img/gear/AKG-Perception-200.webp', description: 'Large-diaphragm condenser for a full, natural upright sound.' },
 ] as const satisfies readonly GearItem[];
 
 export const gear: GearItem[] = [...gearList];

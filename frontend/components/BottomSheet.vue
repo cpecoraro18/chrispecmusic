@@ -1,52 +1,50 @@
 <template>
-  <component :is="parts.Root" :open="open" @update:open="(value) => emit('update:open', value)">
-    <component :is="parts.Portal" to="#app">
-      <component :is="parts.Overlay" class="sheet-veil" />
-      <component
-        :is="parts.Content"
-        :class="phone ? 'sheet' : 'sheet-dialog'"
+  <DialogRoot :open="open" @update:open="(value) => emit('update:open', value)">
+    <DialogPortal to="#app">
+      <DialogOverlay class="sheet-veil" />
+      <DialogContent
+        class="sheet"
+        :class="{ 'sheet--dragging': dragging }"
+        :style="{ '--pull': `${pull}px` }"
         :aria-describedby="undefined"
-        @touchstart.passive="pulled = 0"
-        @touchmove.passive="trackPull"
-        @touchend="closeIfPulled"
+        @touchstart.passive="onTouchStart"
+        @touchmove="onTouchMove"
+        @touchend="onTouchEnd"
+        @touchcancel="settle"
       >
-        <DrawerHandle v-if="phone" class="sheet-grab" />
-        <div class="sheet-body">
+        <span class="sheet-grab" aria-hidden="true" />
+        <div ref="body" class="sheet-body">
           <div class="sheet-head" :class="{ 'sheet-head--centered': centered }">
             <div>
-              <component :is="parts.Title" as="h2" class="h3 sheet-title">{{ title }}</component>
+              <DialogTitle as="h2" class="h3 sheet-title">{{ title }}</DialogTitle>
               <p v-if="subtitle" class="sheet-subtitle">{{ subtitle }}</p>
             </div>
-            <component :is="parts.Close" class="sheet-close" aria-label="Close">
+            <DialogClose class="sheet-close" aria-label="Close">
               <AppIcon name="xmark" />
-            </component>
+            </DialogClose>
           </div>
           <slot />
         </div>
-      </component>
-    </component>
-  </component>
+      </DialogContent>
+    </DialogPortal>
+  </DialogRoot>
 </template>
 
 <script setup>
-import {
-  DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle,
-  DrawerClose, DrawerContent, DrawerHandle, DrawerOverlay, DrawerPortal, DrawerRoot, DrawerTitle,
-} from 'reka-ui';
+import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui';
 
 /**
  * A pop-up that slides up from the bottom and drags closed on phones, and is a
- * centred dialog on wider screens. Reka UI handles the focus trap, Escape,
- * scroll lock and dragging; the look is all here.
+ * centred dialog on wider screens. Reka UI's Dialog handles the focus trap,
+ * Escape and scroll lock; the look and the dragging are here.
  *
- * Reka's Drawer is still marked alpha, which is why reka-ui is pinned to an
- * exact version in package.json. Try the records and gear pop-ups on a phone
- * before taking an update.
+ * Reka also has a Drawer with dragging built in, but it was still alpha in
+ * December 2026, and the older Vaul libraries are no longer maintained.
  *
  * Use it as <LazyBottomSheet v-if="…">, so pages don't load Reka until a
  * pop-up is opened.
  */
-defineProps({
+const props = defineProps({
   open: { type: Boolean, required: true },
   title: { type: String, required: true },
   subtitle: { type: String, default: '' },
@@ -55,27 +53,67 @@ defineProps({
 });
 const emit = defineEmits(['update:open']);
 
-const DRAWER = { Root: DrawerRoot, Portal: DrawerPortal, Overlay: DrawerOverlay, Content: DrawerContent, Title: DrawerTitle, Close: DrawerClose };
-const DIALOG = { Root: DialogRoot, Portal: DialogPortal, Overlay: DialogOverlay, Content: DialogContent, Title: DialogTitle, Close: DialogClose };
+/* ---- Drag to close, on phones ---- */
+const CLOSE_DISTANCE = 80; // px
+const FLICK_DISTANCE = 25; // px
+const FLICK_SPEED = 0.4; // px per ms, over the whole gesture
 
-// Only ever rendered in the browser, after a tap, so window is safe here.
-const media = window.matchMedia('(max-width: 767.98px)');
-const phone = ref(media.matches);
-const parts = computed(() => (phone.value ? DRAWER : DIALOG));
-const onMediaChange = (event) => { phone.value = event.matches; };
-onMounted(() => media.addEventListener('change', onMediaChange));
-onBeforeUnmount(() => media.removeEventListener('change', onMediaChange));
+const body = ref(null);
+const pull = ref(0);
+const dragging = ref(false);
+/** The touch being followed, or null when it is a scroll or not ours. */
+let touch = null;
 
-// Reka closes after a fast flick, or a drag past half the sheet's height. A
-// shorter pull closes it here too, which is what phone apps have taught people
-// to expect.
-const PULL_TO_CLOSE = 80;
-let pulled = 0;
-function trackPull(event) {
-  pulled = parseFloat(event.currentTarget.style.getPropertyValue('--drawer-swipe-movement-y')) || 0;
+function settle() {
+  touch = null;
+  dragging.value = false;
+  pull.value = 0;
 }
-function closeIfPulled() {
-  if (phone.value && pulled > PULL_TO_CLOSE) emit('update:open', false);
+
+// Closing leaves the sheet where it was let go, so it slides away from there.
+watch(() => props.open, (isOpen) => { if (isOpen) settle(); });
+
+function onTouchStart(event) {
+  if (event.touches.length > 1 || !window.matchMedia('(max-width: 767.98px)').matches) {
+    settle();
+    return;
+  }
+  const { clientX: x, clientY: y } = event.touches[0];
+  touch = { x, y, time: event.timeStamp };
+}
+
+function onTouchMove(event) {
+  if (!touch) return;
+  const { clientX: x, clientY: y } = event.touches[0];
+  const moved = y - touch.y;
+
+  if (!dragging.value) {
+    if (moved === 0 && x === touch.x) return;
+    // Only a downward pull from the top of the content drags the sheet.
+    // Anything else is a scroll, and stays one until the finger lifts.
+    const isPull = moved > 0 && moved > Math.abs(x - touch.x) && body.value.scrollTop <= 0;
+    if (!isPull || !event.cancelable) {
+      touch = null;
+      return;
+    }
+    dragging.value = true;
+  }
+
+  event.preventDefault();
+  pull.value = Math.max(0, moved);
+}
+
+function onTouchEnd(event) {
+  if (!dragging.value) return;
+  const speed = pull.value / (event.timeStamp - touch.time);
+  const flicked = pull.value > FLICK_DISTANCE && speed > FLICK_SPEED;
+  if (pull.value > CLOSE_DISTANCE || flicked) {
+    touch = null;
+    dragging.value = false;
+    emit('update:open', false);
+  } else {
+    settle();
+  }
 }
 </script>
 
@@ -93,33 +131,27 @@ function closeIfPulled() {
   animation: sheet-fade 0.25s reverse forwards;
 }
 
-.sheet,
-.sheet-dialog {
-  position: fixed;
-  z-index: 1050;
-  background-color: var(--panel);
-  border: 1px solid var(--line);
-  color: var(--fg);
-  text-align: left;
-  outline: 0;
-}
-
-/* The extra 60px hangs below the screen, so pulling the sheet up past its top
-   never shows a gap under it. */
+/* The extra 60px hangs below the screen, so no gap ever shows under it. */
 .sheet {
+  position: fixed;
   inset: auto 0 0;
+  z-index: 1050;
   display: flex;
   flex-direction: column;
   max-height: calc(88dvh + 60px);
   margin-bottom: -60px;
   padding-bottom: 60px;
+  background-color: var(--panel);
+  border: 1px solid var(--line);
   border-width: 1px 0 0;
   border-radius: 1.1rem 1.1rem 0 0;
-  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  color: var(--fg);
+  text-align: left;
+  outline: 0;
+  /* `transform` follows the finger and `translate` runs the open and close
+     animations, so letting go mid-drag carries on from the same spot. */
+  transform: translateY(var(--pull, 0px));
   transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.sheet[data-state='open'] {
   animation: sheet-in 0.42s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -127,19 +159,8 @@ function closeIfPulled() {
   animation: sheet-out 0.3s cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
-.sheet[data-swiping] {
+.sheet--dragging {
   transition-duration: 0s;
-}
-
-.sheet-dialog {
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: min(30rem, calc(100vw - 2rem));
-  max-height: 88vh;
-  overflow: auto;
-  border-radius: 0.875rem;
-  animation: sheet-fade 0.2s;
 }
 
 @keyframes sheet-fade { from { opacity: 0; } }
@@ -160,10 +181,6 @@ function closeIfPulled() {
   padding: 1.25rem 1.25rem max(1.5rem, env(safe-area-inset-bottom));
   overflow: auto;
   overscroll-behavior: contain;
-}
-
-.sheet-dialog .sheet-body {
-  padding: 1.5rem;
 }
 
 .sheet-head {
@@ -243,5 +260,31 @@ function closeIfPulled() {
   margin-left: auto;
   color: var(--fg-soft);
   font-weight: 400;
+}
+
+@media (min-width: 768px) {
+  .sheet {
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: min(30rem, calc(100vw - 2rem));
+    max-height: 88vh;
+    margin: 0;
+    padding: 0;
+    border-width: 1px;
+    border-radius: 0.875rem;
+    animation: sheet-fade 0.2s;
+  }
+
+  .sheet[data-state='closed'] {
+    animation: sheet-fade 0.2s reverse forwards;
+  }
+
+  .sheet-grab {
+    display: none;
+  }
+
+  .sheet-body {
+    padding: 1.5rem;
+  }
 }
 </style>

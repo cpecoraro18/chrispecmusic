@@ -213,16 +213,7 @@ onBeforeUnmount(() => {
   height: 100%;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background-color: var(--charcoal);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
-}
-
-.photo-card:hover,
-.photo-card:focus-within {
-  transform: translateY(-4px) rotate(-0.6deg);
-  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.45);
-  z-index: 1;
+  background-color: var(--panel);
 }
 
 .photo-trigger {
@@ -244,17 +235,14 @@ onBeforeUnmount(() => {
 }
 
 .photo-card:hover .photo-image {
-  transform: scale(1.06);
+  transform: scale(1.03);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo-card,
   .photo-image {
     transition: none;
   }
 
-  .photo-card:hover,
-  .photo-card:focus-within,
   .photo-card:hover .photo-image {
     transform: none;
   }
@@ -320,7 +308,6 @@ onBeforeUnmount(() => {
   max-height: 78vh;
   object-fit: contain;
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-lg);
 }
 
 .modal-close {

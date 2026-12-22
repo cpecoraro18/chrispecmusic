@@ -182,7 +182,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .yt-playlist {
   max-width: 48rem;
-  margin: 0 auto;
+  margin: 0;
   border-radius: 12px;
   overflow: hidden;
   background-color: #181818;

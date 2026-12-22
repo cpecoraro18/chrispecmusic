@@ -252,10 +252,10 @@ const submitForm = async () => {
 
 <style scoped>
 .contact-card {
-    background-color: var(--charcoal);
+    background-color: var(--panel);
+    border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     padding: 2rem;
-    box-shadow: var(--shadow-lg);
 }
 
 .contact-intro {
@@ -268,12 +268,11 @@ const submitForm = async () => {
     margin-bottom: 0.35rem;
 }
 
-/* A shade lighter than the charcoal card rather than near-black: a black
-   field inside a charcoal card read as a hole in it. */
+/* The page colour, a shade lighter than the card around it. */
 input.form-control,
 textarea.form-control {
-    background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(var(--fg-rgb), 0.22);
+    background-color: var(--daphne);
+    border: 1px solid rgba(var(--fg-rgb), 0.28);
     color: var(--fg);
     padding: 0.7rem 0.85rem;
     border-radius: var(--radius-sm);
@@ -281,7 +280,7 @@ textarea.form-control {
 
 input.form-control:focus,
 textarea.form-control:focus {
-    background-color: rgba(255, 255, 255, 0.09);
+    background-color: var(--daphne);
     color: var(--fg);
     border-color: var(--accent);
     box-shadow: none;
@@ -289,7 +288,7 @@ textarea.form-control:focus {
 
 input.form-control::placeholder,
 textarea.form-control::placeholder {
-    color: rgba(var(--fg-rgb), 0.42);
+    color: rgba(var(--fg-rgb), 0.72);
 }
 
 .form-optional {

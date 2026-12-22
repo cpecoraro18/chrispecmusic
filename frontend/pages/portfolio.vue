@@ -8,15 +8,14 @@
     </section>
 
     <!-- Every section below is built the same way, so the page reads as one
-         thing: a full-width band, a centred heading and one line under it, and
-         the content. Only the band colour alternates. Booking is left to the
+         thing: a heading and one line under it, then the content. Booking is left to the
          closing CTA band rather than repeated in each section. -->
 
     <!-- Finished work only. The sound gallery is a tool for finding a tone, so
          it lives on the home page, under the reel. -->
 
     <!-- ================= DISCOGRAPHY ================= -->
-    <section id="discography" class="section band band-deep">
+    <section id="discography" class="section band">
       <div class="container">
         <SectionHeader title="Discography" lead="Albums and singles I've played on." />
         <DiscographyList />
@@ -154,18 +153,15 @@ useSeo({
 <style scoped>
 /* ---- Bands ---- */
 .band {
-  border-top: 1px solid rgba(var(--fg-rgb), 0.14);
   /* The fixed header would otherwise cover the top of a section reached by a
      link like /portfolio#videos. */
   scroll-margin-top: 5rem;
 }
 
-/* The "Show more" button under the videos, centred like the heading
-   above them. Booking lives in the closing CTA band, not in each section. */
+/* The "Show more" button under the videos. Booking lives in the closing CTA band, not in each section. */
 .band-next {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 0.75rem;
   margin-top: 2.5rem;
 }
@@ -173,7 +169,6 @@ useSeo({
 /* The playlist under the album grid. */
 .playlist {
   margin-top: 3.5rem;
-  text-align: center;
 }
 
 .playlist-title {
@@ -185,7 +180,6 @@ useSeo({
 .playlist-also {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
   gap: 0.5rem 1.25rem;
   margin: 1rem 0 0;

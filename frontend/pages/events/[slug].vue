@@ -343,12 +343,12 @@ onMounted(load);
 
 /* ---- The poster ------------------------------------------------------- */
 .poster {
+  text-align: center;
   padding: 2.25rem 2rem 2rem;
   background-color: var(--card-bg);
   color: var(--card-text);
-  border: 1px solid rgba(var(--card-text-rgb), 0.06);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-lg);
 }
 
 .poster-tag {
@@ -508,7 +508,6 @@ a.poster-place:focus-visible .poster-address {
   background-color: var(--card-bg);
   border: 1px solid rgba(var(--card-text-rgb), 0.15);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
   white-space: nowrap;
 }
 
@@ -531,7 +530,6 @@ a.poster-place:focus-visible .poster-address {
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
 }
 
 .event-map iframe {
@@ -543,6 +541,7 @@ a.poster-place:focus-visible .poster-address {
 
 @media (max-width: 575.98px) {
   .poster {
+  text-align: center;
     padding: 2rem 1.35rem 1.6rem;
   }
 

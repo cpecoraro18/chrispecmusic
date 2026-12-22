@@ -1,0 +1,7 @@
+{
+  "name": "costguard",
+  "version": "1.0.0",
+  "description": "Shuts off photo downloads or email when AWS usage runs away",
+  "main": "index.js",
+  "license": "ISC"
+}

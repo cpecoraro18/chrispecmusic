@@ -18,7 +18,7 @@
       </div>
     </div>
 
-    <div class="d-lg-none filter-select-wrap">
+    <div class="d-lg-none mx-auto filter-select-wrap">
       <label :for="selectId" class="form-label visually-hidden">{{ label }}</label>
       <select
         :id="selectId"

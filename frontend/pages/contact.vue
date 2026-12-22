@@ -3,12 +3,12 @@
     <section class="section-tight">
       <div class="container">
         <h1 class="mb-3">Get in touch</h1>
-        <p class="lead measure mb-4">
+        <p class="lead measure mb-5">
           Recording project, live date, or just a question. Send it over and I'll get back to
           you.
         </p>
 
-        <div class="row g-4 align-items-start">
+        <div class="row g-5 align-items-start justify-content-center">
           <div class="col-12 col-lg-6">
             <contact-form
               heading="Send a message"
@@ -16,7 +16,7 @@
             ></contact-form>
           </div>
 
-          <div class="col-12 col-lg-6 text-lg-start">
+          <div class="col-12 col-lg-5 text-lg-start">
             <div class="contact-aside">
               <h2 class="h4 mb-2">Prefer email?</h2>
               <p class="mb-4">
@@ -57,8 +57,8 @@ useSeo({
 .contact-aside {
   padding: 2rem;
   border-radius: var(--radius-lg);
-  background-color: var(--panel);
-  border: 1px solid var(--line);
+  background-color: rgba(var(--fg-rgb), 0.06);
+  border: 1px solid rgba(var(--fg-rgb), 0.14);
 }
 
 .contact-email {

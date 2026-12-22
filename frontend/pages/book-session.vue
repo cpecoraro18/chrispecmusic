@@ -31,7 +31,7 @@
     </section>
 
     <!-- ================= WHAT YOU GET ================= -->
-    <section class="section-tight what-you-get">
+    <section class="section-tight what-you-get band-deep">
       <div class="container">
         <h2 class="mb-5">What you get</h2>
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
@@ -43,7 +43,7 @@
     </section>
 
     <!-- ================= PRICING ================= -->
-    <section class="section-tight">
+    <section class="section-tight band-charcoal">
       <div class="container">
         <h2 class="mb-3">Pricing</h2>
         <p class="lead measure mb-5">
@@ -84,7 +84,7 @@
     </section>
 
     <!-- ================= REVIEWS ================= -->
-    <section class="section-tight reviews-section">
+    <section class="section-tight reviews-section band-deep">
       <div class="container">
         <h2 class="mb-2">What clients say</h2>
         <p class="lead text-muted measure mb-4">
@@ -130,7 +130,7 @@
     <!-- ================= FAQ ================= -->
     <!-- Below the form: for whoever still has a question, not in the way of
          whoever is ready. -->
-    <section class="section-tight faq-section">
+    <section class="section-tight faq-section band-charcoal">
       <div class="container">
         <h2 class="mb-5">Common questions</h2>
         <FaqAccordion :items="sessionFaqs" id-prefix="session-faq" />
@@ -193,6 +193,7 @@ useSeo({
   width: 100%;
   height: auto;
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
 }
 
 /* ---------------- Pricing ---------------- */
@@ -207,6 +208,7 @@ useSeo({
 .price-card--featured {
   background-color: rgba(var(--fg-rgb), 0.11);
   border-color: rgba(var(--fg-rgb), 0.34);
+  box-shadow: var(--shadow-lg);
 }
 
 .price-flag {
@@ -272,7 +274,7 @@ useSeo({
    the right, a hairline between rows. Stacks on phones. */
 .deliverables {
   max-width: 46rem;
-  margin: 2.75rem 0 0;
+  margin: 2.75rem auto 0;
   text-align: left;
 }
 

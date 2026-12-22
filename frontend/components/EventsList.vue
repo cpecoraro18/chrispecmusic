@@ -1,8 +1,8 @@
 <template>
-  <div class="events-list">
+  <div class="mt-5 events-list">
     <!-- Outside the card, in the site's own heading style, so the homepage
          section reads like every other section and the card is the content. -->
-    <h2 v-if="showHeading" class="mb-4">{{ heading }}</h2>
+    <h2 v-if="showHeading" class="mb-4 text-center">{{ heading }}</h2>
 
     <!-- The same dark card and date block as each event's own page, so
          clicking through from a row feels like opening it up rather than
@@ -287,6 +287,8 @@ onMounted(() => {
 <style scoped>
 .events-list {
   max-width: 44rem;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* ---- The card ---------------------------------------------------------
@@ -295,13 +297,15 @@ onMounted(() => {
   padding: 1.75rem 2rem 2rem;
   background-color: var(--card-bg);
   color: var(--card-text);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(var(--card-text-rgb), 0.06);
   border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
 }
 
 .events-filters {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
   padding-bottom: 1.25rem;
   border-bottom: 1px solid rgba(var(--card-text-rgb), 0.15);
@@ -467,6 +471,7 @@ a.event-place:focus-visible .event-address {
 .event-meta {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0 0.6rem;
   margin-top: 0.5rem !important;
   font-size: 0.9rem;

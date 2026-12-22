@@ -33,6 +33,7 @@
             </div>
           </div>
           <div class="col-12 col-lg-6 text-lg-start">
+            <p class="eyebrow mb-2">A bit about me</p>
             <h2 class="mb-3">Chicago bassist, upright and electric</h2>
             <p class="lead text-muted">
               Hi, I’m Chris Pecoraro. I’ve recorded 100+ remote sessions for artists and producers
@@ -53,14 +54,15 @@
          exact sound they need. The clip list scrolls inside its own box, so it
          doesn't push the rest of the page far down. Until data/sounds.ts has
          clips, the audio samples stand in. Shared gallery links land on this id. -->
-    <section id="sounds" class="section-tight band">
+    <section id="sounds" class="section-tight band band-charcoal">
       <div class="container">
         <template v-if="soundClips.length">
-          <SectionHeader title="Hear the tones" />
+          <SectionHeader eyebrow="Sounds" title="Hear the tones" />
           <SoundGallery />
         </template>
         <template v-else>
           <SectionHeader
+            eyebrow="Sounds"
             title="Hear the tones"
             lead="Real takes from my studio on four basses, DI and amp. Toggle the drums to hear how each part sits in a mix."
           />
@@ -70,9 +72,10 @@
     </section>
 
     <!-- ================= DISCOGRAPHY ================= -->
-    <section class="section-tight band">
+    <section class="section-tight band band-deep">
       <div class="container">
         <SectionHeader
+          eyebrow="Discography"
           title="Records I've played on"
         />
         <discography-list></discography-list>
@@ -82,6 +85,7 @@
     <!-- ================= REVIEWS ================= -->
     <section class="section-tight band">
       <div class="container">
+        <p class="eyebrow mb-2">Reviews</p>
         <h2 class="mb-2">What clients say</h2>
         <p class="lead text-muted measure mb-4">A selection of reviews from clients.</p>
       </div>
@@ -118,6 +122,8 @@ useHead({
 </script>
 
 <style scoped>
+/* Every section sits on the Daphne canvas. Contrast comes from the panels and
+   cards inside them rather than from alternating full-width bands. */
 .band {
   scroll-margin-top: 5rem; /* clears the fixed header when linked to */
 }
@@ -231,6 +237,7 @@ useHead({
 .about-reel {
   border-radius: var(--radius-md);
   overflow: hidden;
+  box-shadow: var(--shadow-lg);
 }
 
 .credit-list {

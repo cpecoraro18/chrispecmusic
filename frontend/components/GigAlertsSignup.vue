@@ -108,10 +108,11 @@ async function submit() {
 <style scoped>
 .alerts-card {
   max-width: 36rem;
+  margin: 0 auto;
   padding: 2rem;
-  background-color: var(--panel);
-  border: 1px solid var(--line);
+  background-color: var(--charcoal);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
 }
 
 /* `#app` because main.css sizes every heading as `#app h2`. */
@@ -139,22 +140,22 @@ async function submit() {
 .alerts-form .form-control {
   flex: 1 1 auto;
   min-width: 0;
-  background-color: var(--daphne);
-  border: 1px solid rgba(var(--fg-rgb), 0.28);
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(var(--fg-rgb), 0.22);
   color: var(--fg);
   padding: 0.7rem 0.85rem;
   border-radius: var(--radius-sm);
 }
 
 .alerts-form .form-control:focus {
-  background-color: var(--daphne);
+  background-color: rgba(255, 255, 255, 0.09);
   color: var(--fg);
   border-color: var(--accent);
   box-shadow: none;
 }
 
 .alerts-form .form-control::placeholder {
-  color: rgba(var(--fg-rgb), 0.72);
+  color: rgba(var(--fg-rgb), 0.42);
 }
 
 .alerts-form .btn {

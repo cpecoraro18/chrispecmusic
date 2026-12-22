@@ -1,6 +1,6 @@
 /* ==========================================================================
    1. Design Tokens
-   Single source of truth for brand colors, spacing helpers, and
+   Single source of truth for brand colors, spacing helpers, shadows, and
    radii. Reference these with var(--token-name) instead of hardcoding
    hex/rgba values in component styles.
    ========================================================================== */
@@ -43,26 +43,30 @@
   --bg-black: #111214;           /* video letterboxing */
   --secondary: #8A8588;          /* Bootstrap's muted text colour */
 
-  /* The one raised surface: a step darker than the page, always with a
-     --line border. Cards, panels, pop-ups and the events list all use it. */
-  --panel: #465764;
+  /* The dark card shared by the events list and each event's page. Deep
+     Daphne rather than charcoal so it still shows on a charcoal band. */
+  /* Pop-ups and other raised dark panels, always with a --line border. */
+  --panel: var(--charcoal);
   --line: rgba(var(--fg-rgb), 0.18);
 
-  --card-bg: var(--panel);
-  --card-text: var(--white);
-  --card-text-rgb: 255, 255, 255;
-  --card-text-soft: var(--fg-soft);
+  --card-bg: var(--daphne-deep);
+  --card-text: var(--cream);
+  --card-text-rgb: var(--cream-rgb);
+  --card-text-soft: rgba(239, 232, 220, 0.82);
   --card-accent: var(--daphne-light);
 
-  /* One corner for everything but small controls and bottom pop-ups. */
   --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
 
   /* Vertical rhythm. Sections use these instead of ad-hoc py-3/py-5 so spacing
      is consistent across pages and scales down on small screens. */
   --section-y: clamp(3.5rem, 2rem + 6vw, 7rem);
   --section-y-tight: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 /* Dark context. The page default already is one; this restores it inside a
@@ -105,10 +109,23 @@
   background-color: var(--hardware);
 }
 
-/* Every section sits on the same Daphne page, set apart by a hairline rather
-   than by alternating background colours. */
-.main-content section + section {
-  border-top: 1px solid var(--line);
+/* Alternating full-width bands, so sections read as separate stops. Light
+   Daphne sections (no class) alternate with dark ones, and the dark ones
+   rotate between Deep Daphne and charcoal so no two neighbours match. The
+   closing CTA band is charcoal, so after a charcoal band it switches to Deep
+   Daphne rather than running into it. */
+.band-deep {
+  --surface: var(--daphne-deep);
+  background-color: var(--daphne-deep);
+}
+
+.band-charcoal {
+  --surface: var(--charcoal);
+  background-color: var(--charcoal);
+}
+
+.band-charcoal + .cta-band {
+  background-color: var(--daphne-deep);
 }
 
 /* Rounded inset panel: how Deep Daphne is meant to be used, framing one piece
@@ -158,12 +175,14 @@ body {
 }
 
 #app {
-  /* Self-hosted (see nuxt.config.ts), so every device gets the same letters. */
-  font-family: 'Public Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
-    sans-serif;
+  /* Avenir only exists on Apple devices — without a real fallback chain the
+     majority of visitors (Windows/Android) were dropping all the way to Arial.
+     Segoe UI / Roboto keep the site looking intentional on those platforms. */
+  font-family: 'Avenir Next', Avenir, 'Segoe UI', Roboto, system-ui, -apple-system,
+    'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-align: left;
+  text-align: center;
   color: var(--fg);
   background-color: var(--daphne);
   display: flex;
@@ -249,9 +268,7 @@ html {
 }
 
 .dropdown-menu {
-  background-color: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  background-color: rgba(46, 46, 46, 0.97); /* matches --bg-dark at 97% opacity */
 }
 /* Dropdown menus are always dark, whatever they open over, so their items are
    fixed white rather than following the surrounding context. */
@@ -278,7 +295,7 @@ html {
    ========================================================================== */
 #app h1,
 #app .h1 {
-  font-size: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem);
+  font-size: clamp(2.25rem, 1.45rem + 3.4vw, 4rem);
   line-height: 1.06;
   letter-spacing: -0.022em;
   font-weight: 650;
@@ -286,7 +303,7 @@ html {
 
 #app h2,
 #app .h2 {
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);
+  font-size: clamp(1.75rem, 1.25rem + 2.1vw, 2.75rem);
   line-height: 1.13;
   letter-spacing: -0.017em;
   font-weight: 650;
@@ -294,7 +311,7 @@ html {
 
 #app h3,
 #app .h3 {
-  font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+  font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem);
   line-height: 1.22;
   letter-spacing: -0.012em;
   font-weight: 600;
@@ -312,7 +329,7 @@ html {
 }
 
 #app .lead {
-  font-size: clamp(1.05rem, 1rem + 0.2vw, 1.15rem);
+  font-size: clamp(1.05rem, 0.98rem + 0.42vw, 1.3rem);
   line-height: 1.6;
   font-weight: 400;
 }
@@ -332,6 +349,8 @@ html {
    text are one of the fastest ways to make a page feel unedited. */
 .measure {
   max-width: 62ch;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .measure-wide {
@@ -380,6 +399,7 @@ html {
   letter-spacing: 0.01em;
   padding: 0.85rem 1.75rem;
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
   transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
@@ -388,6 +408,8 @@ html {
   background-color: var(--fg-strong);
   border-color: var(--fg-strong);
   color: var(--on-fg);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
 }
 
 #app .btn-ghost {
@@ -405,6 +427,7 @@ html {
   background-color: rgba(var(--fg-rgb), 0.12);
   border-color: var(--fg);
   color: var(--fg);
+  transform: translateY(-2px);
 }
 
 /* On light sections the ghost button needs dark ink to stay legible. */
@@ -429,13 +452,10 @@ html {
    ========================================================================== */
 
 /* Closing call-to-action band that ends most pages. */
-.cta-band .measure {
-  margin-inline: auto;
-}
-
 .cta-band {
+  background-color: var(--charcoal);
   padding-block: var(--section-y);
-  text-align: center;
+  border-top: 1px solid rgba(var(--fg-rgb), 0.12);
 }
 
 .cta-actions {
@@ -552,14 +572,13 @@ html {
 
 /* Accordion FAQ, shared by both booking pages. */
 .faq-list {
-  background-color: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  max-width: 46rem;
+  margin: 0 auto;
   text-align: left;
 }
 
-.faq-item + .faq-item {
-  border-top: 1px solid var(--line);
+.faq-item {
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.18);
 }
 
 #app .faq-question {
@@ -568,7 +587,7 @@ html {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.1rem;
+  padding: 1.15rem 0;
   background: none;
   border: none;
   color: var(--fg);
@@ -591,8 +610,7 @@ html {
 }
 
 .faq-answer {
-  padding: 0 1.1rem 1.2rem;
-  max-width: 68ch;
+  padding: 0 0 1.25rem;
   color: var(--fg-soft);
   line-height: 1.65;
 }
@@ -602,6 +620,7 @@ html {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
+  justify-content: center;
 }
 
 #app .filter-pill {

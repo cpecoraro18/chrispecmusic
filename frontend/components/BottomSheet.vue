@@ -142,6 +142,7 @@ function onTouchEnd(event) {
   margin-bottom: -60px;
   padding-bottom: 60px;
   background-color: var(--panel);
+  box-shadow: var(--shadow-lg);
   border: 1px solid var(--line);
   border-width: 1px 0 0;
   border-radius: 1.1rem 1.1rem 0 0;

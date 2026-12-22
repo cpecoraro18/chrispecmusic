@@ -13,7 +13,7 @@
     </section>
 
     <!-- ================= WHERE I PLAY ================= -->
-    <section class="section-tight where-i-play">
+    <section class="section-tight where-i-play band-deep">
       <div class="container">
         <h2 class="mb-5">Where I play</h2>
         <div class="row g-4 justify-content-center">
@@ -32,7 +32,7 @@
             <img
               src="/img/SeanMcKeeBand.webp"
               alt="Chris Pecoraro performing live on bass with the Sean McKee Band"
-              class="img-fluid rounded w-100"
+              class="img-fluid rounded shadow w-100"
               width="1600"
               height="910"
               loading="lazy"
@@ -53,7 +53,7 @@
     <!-- After where I play and what I bring, so someone booking has seen
          enough before being asked for anything. Every Check Availability
          button jumps here. -->
-    <section id="start" class="section-tight">
+    <section id="start" class="section-tight band-deep">
       <div class="container">
         <div class="row g-5 align-items-start">
           <div class="col-12 col-lg-6">
@@ -89,7 +89,7 @@
     <!-- ================= FAQ ================= -->
     <!-- Below the form: for whoever still has a question, not in the way of
          whoever is ready. -->
-    <section class="section-tight faq-section">
+    <section class="section-tight faq-section band-charcoal">
       <div class="container">
         <h2 class="mb-5">Common questions</h2>
         <FaqAccordion :items="liveFaqs" id-prefix="live-faq" />

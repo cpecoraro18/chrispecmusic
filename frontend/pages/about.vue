@@ -7,7 +7,7 @@
             <img
               src="/img/ChrisPecMusic.webp"
               alt="Chris Pecoraro, upright and electric bassist based in Chicago"
-              class="img-fluid rounded about-photo"
+              class="img-fluid rounded shadow about-photo"
               width="1600"
               height="676"
               loading="eager"

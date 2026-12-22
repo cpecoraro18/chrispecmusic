@@ -7,13 +7,12 @@
           title="Gear"
           lead="The basses, amps, pedals, and microphones I use on sessions and live dates. Tap anything for details, and to hear it where I have a clip."
         />
-
       </div>
     </section>
 
     <!-- The basses lead, shown large: they are what a client is choosing
          between. Everything after is grouped by kind, all of it in view. -->
-    <section id="basses" class="section-tight gear-section">
+    <section id="basses" class="section-tight gear-section band-deep">
       <div class="container">
         <h2>Basses</h2>
         <SwipeRow :cols="6" class="basses">
@@ -144,12 +143,13 @@ useSeo({
   border: 0;
   background: none;
   color: var(--fg);
-  text-align: left;
+  text-align: center;
 }
 
-/* Every product photo has a transparent background and sits on this pale
-   backdrop, which keeps the black gear visible; a new photo needs a
-   transparent background too, or it shows up as a box. */
+/* Every product photo has a transparent background and sits on this mid blue-
+   grey: light enough to show the black gear, dark enough that a wall of tiles
+   doesn't glare against the dark page. A new photo needs a transparent
+   background too, or it shows up as a box. */
 .gear-photo {
   --pad: 14%;
   position: relative;
@@ -157,7 +157,7 @@ useSeo({
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: var(--radius-md);
-  background-color: #E4EAEE;
+  background-color: #93A3AF;
 }
 
 .gear-photo img {
@@ -203,16 +203,12 @@ useSeo({
 }
 
 /* ---- Everything else ---- */
-.main-content .gear-rest {
-  padding-top: 0;
-  border-top: 0;
-}
-
 /* Tiles are a sixth of the row whatever the group, so short groups sit side
    by side when they fit. */
 .gear-groups {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 3rem 1rem;
 }
 

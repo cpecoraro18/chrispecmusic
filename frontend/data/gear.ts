@@ -53,7 +53,7 @@ const gearList = [
   { name: 'Audio-Technica AT2038', type: 'Microphone', image: '/img/gear/Audio-Technica-AT2038.webp', description: 'Solid condenser mic for upright bass, vocals, and more.' },
   { name: 'Soyuz 013 FET', type: 'Microphone', image: '/img/gear/Soyuz-013-FET.webp', description: 'High-quality FET microphone with a warm, vintage sound.' },
   { name: 'Audio-Technica AT4041', type: 'Microphone', image: '/img/gear/Audio-Technica-AT4041.webp', description: 'Small-diaphragm condenser with a bright, detailed sound. Great on upright bass.' },
-  { name: 'AKG Perception 200', type: 'Microphone', image: '/img/gear/AKG-Perception-200.webp', description: 'Large-diaphragm condenser mic for upright bass.' },
+  { name: 'AKG Perception 200', type: 'Microphone', image: '/img/gear/AKG-Perception-200.webp', description: 'Large-diaphragm condenser for upright bass. Captures the woody body of the instrument and the detail of fingers on strings.' },
 ] as const satisfies readonly GearItem[];
 
 export const gear: GearItem[] = [...gearList];

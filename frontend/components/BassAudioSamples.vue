@@ -38,22 +38,21 @@
               @play="onPlay(focusedSample)"
             ></audio>
             <div class="mt-2 small sample-file d-flex align-items-center flex-wrap gap-2">
-              <!-- data-track-ignore: the WAVs live on S3, so the click
-                   delegation in plugins/analytics.client.ts would otherwise
-                   file this under outbound_click alongside Instagram. -->
-              <a
-                :href="getWavSrc(focusedSample)"
-                download
+              <button
+                type="button"
                 class="wav-download"
-                data-track-ignore
+                :disabled="downloading !== null"
                 :title="`Download ${getWavFile(focusedSample)} — uncompressed`"
                 @click="onWavDownload(focusedSample)"
               >
-                <AppIcon name="download" class="me-1" />Download WAV
-              </a>
+                <AppIcon name="download" class="me-1" />{{ downloading ? 'Preparing…' : 'Download WAV' }}
+              </button>
               <span class="badge bg-info" v-if="selectedType[focusedSample.id] === 'with'">With Drums</span>
               <span class="badge bg-secondary text-dark" v-else>No Drums</span>
             </div>
+            <p v-if="downloadFailed === getWavSrc(focusedSample)" class="download-error mt-2 mb-0 small" role="alert">
+              The download couldn't start. Please try again.
+            </p>
           </div>
         </div>
       </div>
@@ -79,6 +78,8 @@
 <script setup>
 import { reactive, ref, computed } from 'vue';
 import { samples } from '~/data/samples';
+
+const { download, downloading, downloadFailed } = useDownload();
 
 // Which mix each sample is set to. Tracked per sample so switching between
 // them remembers what you were listening to.
@@ -141,6 +142,7 @@ function onWavDownload(sample) {
     sample_title: sample.title,
     mix: mixOf(sample),
   });
+  download(getWavSrc(sample));
 }
 </script>
 
@@ -176,6 +178,9 @@ function onWavDownload(sample) {
 }
 
 .wav-download {
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--accent);
   text-decoration: none;
   font-weight: 600;
@@ -185,6 +190,14 @@ function onWavDownload(sample) {
 .wav-download:focus-visible {
   color: var(--fg-strong);
   text-decoration: underline;
+}
+
+.wav-download:disabled {
+  opacity: 0.7;
+}
+
+.download-error {
+  color: #ffb4ab;
 }
 
 .side-list {

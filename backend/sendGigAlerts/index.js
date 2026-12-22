@@ -163,7 +163,7 @@ function dateTile(event) {
  * this list. Each week gets the next one, so back-to-back emails differ.
  */
 const PHOTOS = require('./email-photos.json');
-const MEDIA = 'https://chrispecphotos.s3.us-east-2.amazonaws.com/email';
+const MEDIA = 'https://d1tj5gun4t07b9.cloudfront.net/email';
 
 function photoFor(now) {
     const n = PHOTOS.length;

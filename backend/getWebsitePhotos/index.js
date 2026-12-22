@@ -21,13 +21,16 @@ const MAX_PAGE_SIZE = 100;
 //
 // Only `web/` is listed; the `full/` URL is derived from the stem rather than
 // listed separately, which is what keeps the two prefixes to one round trip.
-// Both are public, so the page links straight to S3 — the photos are free and
-// there is no purchase flow, so an endpoint in front of the originals would add
-// a Lambda and a redirect without actually controlling access to anything.
+// The page loads `web/` straight from CloudFront. The originals are free too, but
+// CloudFront only serves them to a signed link, which the page gets from the
+// getDownload function after a reCAPTCHA check.
 // The originals are uploaded with `Content-Disposition: attachment` because the
 // `download` attribute on an `<a>` is ignored cross-origin.
 const LIST_PREFIX = 'web/';
 const DOWNLOAD_PREFIX = 'full/';
+
+// CloudFront, in front of the bucket. On its Free plan, so traffic is never billed.
+const MEDIA_URL = 'https://d1tj5gun4t07b9.cloudfront.net';
 
 // The gallery order, by file stem, with each photo's tile shape. S3 only lists
 // alphabetically, so the order lives here and the whole prefix is listed and
@@ -87,13 +90,13 @@ exports.handler = async (event) => {
     const position = stem => entries.get(stem)?.rank ?? ORDER.length;
     stems.sort((a, b) => position(a) - position(b) || a.localeCompare(b));
 
-    const base = `https://${bucketName}.s3.amazonaws.com`;
-
     const photos = stems.slice(start, start + maxKeys).map(stem => ({
       name: stem,
       shape: entries.get(stem)?.shape ?? null,
-      web: `${base}/${LIST_PREFIX}${stem}.webp`,
-      full: `${base}/${DOWNLOAD_PREFIX}${stem}.jpg`,
+      web: `${MEDIA_URL}/${LIST_PREFIX}${stem}.webp`,
+      // Only for pages opened before downloads went through getDownload. Remove
+      // it, and DOWNLOAD_PREFIX, once the bucket is closed to the public.
+      full: `https://${bucketName}.s3.amazonaws.com/${DOWNLOAD_PREFIX}${stem}.jpg`,
     }));
 
     const end = start + maxKeys;

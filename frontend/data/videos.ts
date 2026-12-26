@@ -23,7 +23,7 @@ export interface Video extends Credited {
  */
 export const showreel = {
   id: "0GpX_Hobu2c",
-  title: "Chris Pecoraro - Bassist",
+  title: "Chris Pecoraro - Upright & Electric Bass Reel",
 };
 
 // Listed in display order, rotating through the bands so the first few

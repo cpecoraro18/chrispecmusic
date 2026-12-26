@@ -22,7 +22,7 @@ export interface Video extends Credited {
  * quick sense of my playing. It does not have to be one of the videos below.
  */
 export const showreel = {
-  id: "Lz7nqXA5c_w",
+  id: "0GpX_Hobu2c",
   title: "Chris Pecoraro - Bassist",
 };
 

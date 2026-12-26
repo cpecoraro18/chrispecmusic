@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import{I as e,ot as t,rt as n,t as r}from"./entry-fXNbNM4P.js";var i={},a={id:`main`,class:`main-content`},o=r(i,[[`render`,function(r,i){return n(),e(`main`,a,[t(r.$slots,`default`)])}]]);export{o as default};

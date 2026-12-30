@@ -9,16 +9,19 @@
  * sample played, a link out to Fiverr or Instagram followed.
  *
  * Names follow GA4 conventions (snake_case, and `generate_lead` is one of GA4's
- * recommended event names) so they need no renaming on the GTM side. Each one
- * still has to be forwarded to GA4 by a tag in the container — see the note in
- * plugins/analytics.client.ts.
+ * recommended event names). They are sent as gtag commands, which the Google tag
+ * in the container passes straight to GA4, so no GTM tag is needed per event.
+ * Don't also add GA4 event tags for these names in GTM: they'd count twice.
  */
+
+/** The GA4 property the container's Google tag sends to. */
+const GA4_ID = 'G-5VNL8GJKD2';
 
 type TrackParams = Record<string, string | number | boolean | undefined | null>;
 
 declare global {
   interface Window {
-    dataLayer?: Record<string, unknown>[];
+    dataLayer?: unknown[];
   }
 }
 
@@ -41,8 +44,13 @@ export function trackEvent(event: string, params: TrackParams = {}): void {
     Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== '')
   );
 
-  window.dataLayer.push({
-    event,
+  // gtag commands must be the `arguments` object itself; a plain array is ignored.
+  function gtag(..._command: unknown[]) {
+    window.dataLayer!.push(arguments);
+  }
+
+  gtag('event', event, {
+    send_to: GA4_ID,
     // Attached here so no caller has to remember it. Read from location rather
     // than useRoute() so this stays callable from a plain event listener
     // outside a component's setup context.

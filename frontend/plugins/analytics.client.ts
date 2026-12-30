@@ -14,8 +14,7 @@
  * would give them (see BassAudioSamples.vue) call trackEvent themselves and
  * mark the anchor `data-track-ignore` so it is not also counted here.
  *
- * GTM side: each event name needs a Custom Event trigger and a GA4 event tag in
- * the container before it reaches reporting. Pageviews for in-app navigation
+ * trackEvent sends these to GA4 without any setup in GTM. Pageviews for in-app navigation
  * are deliberately not pushed — GA4's enhanced measurement already counts
  * history changes, and pushing our own would double-count them.
  */

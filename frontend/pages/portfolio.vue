@@ -211,6 +211,6 @@ useSeo({
    video. */
 .video-credits {
   font-size: 0.85rem;
-  color: rgba(var(--fg-rgb), 0.65);
+  color: var(--fg-soft);
 }
 </style>

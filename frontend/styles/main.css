@@ -30,7 +30,7 @@
   --surface: var(--daphne);      /* the background a component sits on */
   --fg: var(--white);            /* text */
   --fg-rgb: 255, 255, 255;       /* for translucent tints and hairlines */
-  --fg-soft: rgba(255, 255, 255, 0.85);
+  --fg-soft: rgba(255, 255, 255, 0.9);
   --fg-strong: var(--white);     /* hover/active text, one step past --fg */
   --on-fg: var(--charcoal);      /* text on a solid --fg fill, e.g. buttons */
   --accent: var(--daphne-light); /* labels, icons, active states */
@@ -75,7 +75,7 @@
 .on-dark {
   --fg: var(--white);
   --fg-rgb: 255, 255, 255;
-  --fg-soft: rgba(255, 255, 255, 0.85);
+  --fg-soft: rgba(255, 255, 255, 0.9);
   --fg-strong: var(--white);
   --on-fg: var(--charcoal);
   --accent: var(--daphne-light);
@@ -646,7 +646,7 @@ html {
 }
 
 .filter-count {
-  opacity: 0.6;
+  opacity: 0.9;
   font-size: 0.85em;
   margin-left: 0.15rem;
 }

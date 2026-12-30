@@ -8,6 +8,9 @@
  * while actually describing a curated sample, which is misleading and would not
  * survive a prospect cross-checking the Fiverr profile.
  *
+ * Keep the reviewer's own words: end a quote early if it is long, but never cut
+ * words from the middle.
+ *
  * Individual quotes are fine: a testimonial is understood to be selected.
  * Aggregates are not. Reviewer names link to FIVERR_PROFILE so visitors can
  * verify the source directly.
@@ -23,11 +26,11 @@ export interface Review {
 export const reviews: Review[] = [
   {
     name: "trumanberic",
-    review: "Chris is a true professional with an innate talent for pinpointing exactly what your song needs. His work is outstanding—complex or simple (if needed) and highly effective, delivering grooves as smooth as honey. He has an exceptional ability to understand your vision and bring it to life.",
+    review: "Chris is a true professional with an innate talent for pinpointing exactly what your song needs. His work is outstanding—complex or simple (if needed) and highly effective, delivering grooves as smooth as honey (if such a thing exists). In addition to his remarkable skills, he has an exceptional ability to understand your vision and bring it to life.",
   },
   {
     name: "davidmusic2018",
-    review: "It was a pleasure working with Chris. His recordings and performances were excellent and made my job as audio engineer much easier than it could have been. I was able to quickly place Chris' work in the mix. Looking forward to working together again!",
+    review: "It was a pleasure working with Chris. His recordings and performances were excellent and made my job as audio engineer much easier than it could have been. In my case, it was symphonic/orchestral music and I was able to quickly place Chris' work in the mix. Looking forward to working together again!",
   },
   {
     name: "kangaroocrucifx",

@@ -24,7 +24,7 @@
           <span v-else>Get gig alerts</span>
         </button>
       </form>
-      <p class="alerts-fine">Unsubscribe any time with one click.</p>
+      <p class="alerts-fine">Unsubscribe any time with one click. <nuxt-link to="/privacy">Privacy policy</nuxt-link></p>
     </template>
 
     <div aria-live="polite">
@@ -166,6 +166,11 @@ async function submit() {
   margin: 0.75rem 0 0;
   font-size: 0.82rem;
   color: var(--fg-soft);
+}
+
+.alerts-fine a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 .alerts-error {

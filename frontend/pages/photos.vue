@@ -23,7 +23,7 @@
                      grid from fetching every photo up front. -->
                 <img
                   :src="photo.web"
-                  :alt="photo.name"
+                  :alt="photoAlt(photo.name)"
                   class="photo-image"
                   loading="lazy"
                   decoding="async"
@@ -36,11 +36,11 @@
                   type="button"
                   class="action-icon"
                   :disabled="downloading !== null"
-                  :title="`Download ${photo.name} at full resolution`"
+                  title="Download at full resolution"
                   @click="downloadOriginal(photo)"
                 >
                   <AppIcon name="download" />
-                  <span class="visually-hidden">Download {{ photo.name }} at full resolution</span>
+                  <span class="visually-hidden">Download at full resolution: {{ photoAlt(photo.name) }}</span>
                 </button>
               </div>
             </div>
@@ -79,17 +79,18 @@
     <!-- Lightbox -->
     <div
       v-if="modalPhoto"
+      ref="lightbox"
       class="photo-modal"
       role="dialog"
       aria-modal="true"
-      :aria-label="modalPhoto.name"
+      :aria-label="photoAlt(modalPhoto.name)"
       @click.self="closeModal"
     >
-      <button class="modal-close" @click="closeModal" aria-label="Close">
+      <button ref="closeButton" class="modal-close" @click="closeModal" aria-label="Close">
         <AppIcon name="xmark" />
       </button>
       <div class="modal-inner">
-        <img :src="modalPhoto.web" :alt="modalPhoto.name" class="modal-image" />
+        <img :src="modalPhoto.web" :alt="photoAlt(modalPhoto.name)" class="modal-image" />
         <button
           type="button"
           class="btn btn-cta mt-3"
@@ -104,6 +105,8 @@
 </template>
 
 <script setup>
+import { photoAlt } from '~/data/photoAlts';
+
 useSeo({
   title: 'Photos | Chris Pecoraro, Chicago Bassist',
   description: 'Photo gallery of Chris Pecoraro performing on upright and electric bass at shows and studio sessions.',
@@ -165,18 +168,41 @@ const fetchPhotos = async () => {
   }
 };
 
-const openModal = (photo) => {
+const lightbox = ref(null);
+const closeButton = ref(null);
+let openedFrom = null;
+
+// Focus moves into the lightbox and back to the photo afterwards, so keyboard
+// and screen-reader users aren't left on the page behind it.
+const openModal = async (photo) => {
+  openedFrom = document.activeElement;
   modalPhoto.value = photo;
+  await nextTick();
+  closeButton.value?.focus();
 };
 
 const closeModal = () => {
+  if (!modalPhoto.value) return;
   modalPhoto.value = null;
+  openedFrom?.focus({ preventScroll: true });
+  openedFrom = null;
+};
+
+/** Tab goes around the lightbox's own buttons rather than out to the page. */
+const keepFocusInside = (event) => {
+  const buttons = [...lightbox.value.querySelectorAll('button:not(:disabled)')];
+  if (!buttons.length) return;
+  const at = buttons.indexOf(document.activeElement);
+  const next = (at + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+  event.preventDefault();
+  buttons[at === -1 ? 0 : next].focus();
 };
 
 // The lightbox was previously dismissable only by clicking it; Escape is what
 // people reach for first.
 const onKeydown = (event) => {
   if (event.key === 'Escape') closeModal();
+  else if (event.key === 'Tab' && modalPhoto.value) keepFocusInside(event);
 };
 
 onMounted(() => {

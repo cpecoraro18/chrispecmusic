@@ -30,9 +30,9 @@
           class="yt-track"
           :class="{ active: i === current }"
           :aria-current="i === current ? 'true' : undefined"
-          :aria-label="`Play ${t.title} by ${t.artist}`"
           @click="play(i)"
         >
+          <span class="visually-hidden">Play</span>
           <span class="yt-num">
             <span v-if="i === current && playing" class="yt-bars" aria-hidden="true"><i></i><i></i><i></i></span>
             <template v-else>{{ i + 1 }}</template>
@@ -210,7 +210,7 @@ onBeforeUnmount(() => {
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .yt-list-name {
@@ -223,7 +223,7 @@ onBeforeUnmount(() => {
 
 .yt-count {
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .yt-open {
@@ -301,7 +301,7 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: flex-end;
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .yt-name {
@@ -320,12 +320,12 @@ onBeforeUnmount(() => {
 
 .yt-artist {
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .yt-dur {
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.65);
   font-variant-numeric: tabular-nums;
 }
 

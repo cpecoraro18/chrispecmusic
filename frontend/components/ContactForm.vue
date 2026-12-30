@@ -73,6 +73,9 @@
                 <span v-else>{{ submitLabel }}</span>
             </button>
             <p class="form-reassurance mb-0">{{ reassurance }}</p>
+            <p class="form-privacy mb-0">
+                I only use your details to reply. <nuxt-link to="/privacy">Privacy policy</nuxt-link>
+            </p>
         </form>
 
         <div aria-live="polite">
@@ -305,6 +308,18 @@ textarea.form-control::placeholder {
 
 .form-hint {
     margin-top: 0.4rem;
+}
+
+.form-privacy {
+    margin-top: 0.35rem;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--fg-soft);
+}
+
+.form-privacy a {
+    color: inherit;
+    text-decoration: underline;
 }
 
 .form-reassurance {

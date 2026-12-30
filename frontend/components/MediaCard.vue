@@ -75,7 +75,7 @@ defineProps({
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--fg-soft);
 }
 
 .media-card-badge {
@@ -84,7 +84,7 @@ defineProps({
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--fg-soft);
   border: 1px solid rgba(var(--fg-rgb), 0.24);
   border-radius: 999px;
   padding: 0.2rem 0.65rem;

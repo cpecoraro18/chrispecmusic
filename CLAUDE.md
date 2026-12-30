@@ -17,8 +17,11 @@ There is no shared code between the two halves and no local dev server/emulator 
 
 ### Frontend (`frontend/`)
 
-- `pages/` — one file per route (Nuxt file-based routing): `index`, `about`, `book-session`, `contact`, `events`, `gear`, `links`, `photos`, `portfolio`.
+- `pages/` — one file per route (Nuxt file-based routing): `index`, `about`, `book-session`, `contact`, `events`, `gear`, `links`, `photos`, `portfolio`, `privacy`.
 - `components/` — shared building blocks: `ReviewList.vue` (hardcoded client testimonials pulled from Fiverr — edit this array directly to add reviews, there is no CMS/backend for reviews), `ContactForm.vue`, `EventsList.vue`, `BassAudioSamples.vue`, `DiscographyList.vue`, `BottomSheet.vue`, `SwipeRow.vue`, `SiteHeader.vue`, `SiteFooter.vue`, `SocialLinks.vue`.
+- `pages/privacy.vue` — the privacy policy, linked from the footer and under every form. Update it (and its date) whenever the site starts collecting something new or adds a tracker or embed.
+- Analytics: Tag Manager loads Google Analytics 4 only. `trackEvent` sends events straight to GA4, so don't add GTM tags for the same names. Analytics cookies are off for visitors in the EEA, UK and Switzerland (consent defaults in `nuxt.config.ts`), which is why there's no cookie banner; a new tracker would change that.
+- `data/photoAlts.ts` — descriptions of the gallery photos for screen readers; add one with each new photo.
 - `nuxt.config.ts` — loads Bootstrap 5 (CSS/JS from CDN) and Font Awesome as global head assets, plus Google Tag Manager (GTM-MFS3DSBM). Custom Vite `rollupOptions` rename JS output to `assets/[name]-[hash].js`.
 - `public/` — static assets (favicon, sitemap, robots.txt, `audio/`, `img/`).
 - `BottomSheet.vue` is the site's pop-up: it slides up and drags closed on phones, and is a centred dialog on wider screens. It is built on Reka UI's stable Dialog, with the dragging written in the component. Reka's own Drawer was still **alpha** in December 2026 and the Vaul libraries are unmaintained, so don't swap to those without checking. After updating `reka-ui`, open and drag closed a record and a gear item at phone size. Use it as `<LazyBottomSheet v-if>` so pages don't load Reka until it's needed. `SwipeRow.vue` is a grid that becomes a sideways-swiping row on phones, using native scroll-snap (no carousel library).

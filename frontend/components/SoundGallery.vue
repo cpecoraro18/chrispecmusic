@@ -603,7 +603,7 @@ watch(search, (term) => {
   font-size: 0.8rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  opacity: 0.55;
+  opacity: 0.8;
 }
 
 .clip-item:hover {
@@ -640,7 +640,7 @@ watch(search, (term) => {
 
 .clip-item-meta {
   font-size: 0.8rem;
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 .no-results {

@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "@aws-sdk/client-ses": "^3.1194.0",
-    "axios": "^1.22.0"
-  }
-}

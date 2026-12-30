@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+var e=`2 to 3 days`,t=`two or three`,n=`96 kHz`,r=[`rock`,`soul`,`jazz`,`pop`,`country`,`blues`,`Americana`],i=`${r.slice(0,-1).join(`, `)}, and ${r[r.length-1]}`,a=i.charAt(0).toUpperCase()+i.slice(1),o=`contact@chrispecmusic.com`,s=[{tracks:`1 song`,price:100},{tracks:`3 to 4 songs`,price:90},{tracks:`5+ songs`,price:80,featured:!0}],c=Math.min(...s.map(e=>e.price));export{c as a,s as i,a as n,t as o,n as r,e as s,o as t};
